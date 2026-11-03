@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in the app went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Never paste real leads' names or phone numbers here**: use made-up ones, such as numbers in the 555-01xx range.
+
+        A security problem goes in a [private report](https://github.com/ahmedbebars/callback-desk/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: "Android 15, Chrome 142, installed as an app"
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language of the app
+      options: [English, Arabic, Both]
+    validations:
+      required: true
+  - type: input
+    id: lead
+    attributes:
+      label: The lead's state and time zone (for calling-hours problems)
+      placeholder: "TX, time zone left on Auto; Tuesday 08:40 in Dallas"
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or the date you copied the app
+      placeholder: "1.0.0"
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots
+      description: Drag pictures here. Blur any real names or numbers first.

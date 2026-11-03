@@ -1,0 +1,36 @@
+name: Calling rule
+description: A state's calling hours, days, holidays or limit are wrong or missing
+labels: [calling-rules]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A rule changes only with a source. The current rules and their sources are in [docs/calling-rules.md](https://github.com/ahmedbebars/callback-desk/blob/main/docs/calling-rules.md).
+  - type: input
+    id: state
+    attributes:
+      label: State
+      placeholder: "Pennsylvania (PA)"
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: What the rule should be
+      description: Hours, Saturday and Sunday, holidays, the most calls in 24 hours, and the time zone if the law names one
+      placeholder: "9:00 to 19:00, no calls on Sundays or on state holidays, which include Election Day"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the statute or regulation, ideally with the section
+      placeholder: "https://... 73 P.S. § 2245"
+    validations:
+      required: true
+  - type: input
+    id: since
+    attributes:
+      label: In force since
+      placeholder: "1 January 2027"

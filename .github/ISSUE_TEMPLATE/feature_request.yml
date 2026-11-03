@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/ahmedbebars/callback-desk/blob/main/ROADMAP.md) first: the team edition and Dialpad integration are planned there.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: What happens on a shift today, and what gets in the way
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would use it
+      options: [Callers, Managers, Both]

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A fixed image: ubuntu-latest moves to a newer Ubuntu by itself.
+  test:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: The app's logic
+        run: npm test
+      # The rules depend on the time zone of the owner, never of the computer running them.
+      - name: The same, on a computer in another time zone
+        run: TZ=Pacific/Auckland npm test
+
+  lint:
+    name: Lint (ESLint)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: The app's script, the service worker, the tests and the tools (eslint.config.mjs)
+        run: npm run lint
+      - name: JSON files parse
+        run: node -e 'for (const f of ["package.json", "app/manifest.webmanifest"]) JSON.parse(require("fs").readFileSync(f, "utf8"))'
+
+  sweep:
+    name: Every view (phone to desktop, English and Arabic, light and dark)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      # Google Chrome comes with the image: nothing to install
+      - name: Layout sweep
+        run: SHOTS=sweep-shots npm run sweep
+      - name: Pictures of the views with problems
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: layout-sweep
+          path: sweep-shots
+          if-no-files-found: ignore
