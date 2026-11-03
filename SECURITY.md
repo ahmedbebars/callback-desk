@@ -24,6 +24,7 @@ Only the latest release gets security fixes.
 | The app (`app/index.html`) | In the caller's browser | Leads, calls, the do-not-call list and settings, in that browser's `localStorage`. Nothing is sent to any server. |
 | The service worker (`app/sw.js`) | In the caller's browser | A copy of the app and its fonts, for offline use. It never stores the caller's data. |
 | A self-hosted copy | Static files on any web server | Nothing: the server never sees the leads. |
+| The [demo](https://ahmedbebars.github.io/callback-desk/) | The latest release, as static files on GitHub Pages | Nothing on GitHub's side: what a visitor adds stays in their own browser. |
 
 The only outside requests are for the fonts, from Google Fonts. Calls open in the Dialpad app, on
 dialpad.com, or in the phone's dialer, with the number in the link; the WhatsApp report opens

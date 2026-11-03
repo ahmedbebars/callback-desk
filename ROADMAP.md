@@ -5,7 +5,7 @@ Where Callback Desk is going, in the order it is planned. Each version has a [mi
 | Version | What it brings | Status |
 |---|---|---|
 | [1.0](#v10-released) | The calling desk on one device | ✅ Released |
-| [1.1](#v11-hardening-and-import) | Lead import from a file, security hardening, a demo | 🗓️ Next |
+| [1.1](#v11-hardening-and-import) | Lead import from a file, security hardening, a demo | 🚧 In progress |
 | [2.0](#v20-team-edition) | A username and password for each caller; the manager sees everything | 📐 Designed |
 | [3.0](#v30-dialpad-integration) | Calls through Dialpad that log themselves | 🔭 Later |
 
@@ -30,7 +30,7 @@ Milestone: [v1.1](https://github.com/ahmedbebars/callback-desk/milestone/1)
 - **Import leads from a CSV file**, with a preview that shows which column is the name, the phone and the address, and how many rows are duplicates or on the do-not-call list, before anything is added.
 - **Safe CSV exports.** A cell that starts with `=`, `+`, `-` or `@` can run as a formula when the file is opened in Excel. Exports will neutralise them, without spoiling phone numbers written as `+1 ...`.
 - **A Content Security Policy** for self-hosted copies: the inline script and styles allowed by their hashes, everything else blocked, and the header in the [nginx example](docs/self-hosting.md).
-- **A demo on GitHub Pages**, with the example leads, to try the app without installing anything.
+- ✅ **A demo on GitHub Pages**, with the example leads, to try the app without installing anything: [ahmedbebars.github.io/callback-desk](https://ahmedbebars.github.io/callback-desk/). Each release publishes it again.
 - **Calling rules, every quarter.** The state laws are checked again each quarter (next: January 2027), and the date shown in the app is updated.
 
 ## v2.0: team edition

@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ahmedbebars.github.io/callback-desk/"><img alt="جرّبه أونلاين" src="https://img.shields.io/badge/demo-try%20it%20live-0B6E70?logo=githubpages&amp;logoColor=white"></a>
   <a href="https://github.com/ahmedbebars/callback-desk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ahmedbebars/callback-desk/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/ahmedbebars/callback-desk/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ahmedbebars/callback-desk?sort=semver"></a>
   <a href="../../LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
@@ -38,7 +39,9 @@
 
 ## إزاي تشغله
 
-محتاج بس سيرفر ويب بسيط لفولدر `app`. لو عندك Node 22 أو أحدث:
+**جرّبه الأول من غير ما تثبت حاجة: [ahmedbebars.github.io/callback-desk](https://ahmedbebars.github.io/callback-desk/).** دي آخر نسخة بالأرقام التجريبية، واللي تضيفه بيفضل على متصفحك إنت بس، وتقدر تثبته على الموبايل من نفس اللينك.
+
+ولو عاوز نسخة خاصة بيك، محتاج بس سيرفر ويب بسيط لفولدر `app`. لو عندك Node 22 أو أحدث:
 
 ```bash
 git clone https://github.com/ahmedbebars/callback-desk.git
@@ -64,7 +67,7 @@ npm start
 
 التفاصيل في [ROADMAP](../../ROADMAP.md):
 
-- **1.1:** استيراد الأرقام من ملف، وحماية أكتر للملفات المصدرة، ونسخة تجربة على الإنترنت.
+- **1.1:** استيراد الأرقام من ملف، وحماية أكتر للملفات المصدرة، ومراجعة قوانين الولايات كل 3 شهور.
 - **2.0 نسخة الفريق:** يوزر وباسورد لكل موظف، والبيانات على سيرفر الشركة، والمدير يشوف كل حاجة: مكالمات كل موظف وشيفتاته وتقاريره.
 - **3.0 الربط مع Dialpad:** المكالمات تتسجل لوحدها بمدتها وتسجيلها.
 

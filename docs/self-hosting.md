@@ -90,4 +90,4 @@ Removing the files from the server stops new visits. Phones that installed the a
 
 ## Other hosts
 
-GitHub Pages, Netlify, Cloudflare Pages, an S3 bucket or a shared host all work the same way: publish the contents of `app/`.
+GitHub Pages, Netlify, Cloudflare Pages, an S3 bucket or a shared host all work the same way: publish the contents of `app/`. The repository's own [demo](https://ahmedbebars.github.io/callback-desk/) is published this way by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml); a fork can turn on Pages (Settings, Pages, Source: GitHub Actions) and run the same workflow.

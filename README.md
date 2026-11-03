@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ahmedbebars.github.io/callback-desk/"><img alt="Try the demo" src="https://img.shields.io/badge/demo-try%20it%20live-0B6E70?logo=githubpages&amp;logoColor=white"></a>
   <a href="https://github.com/ahmedbebars/callback-desk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ahmedbebars/callback-desk/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/ahmedbebars/callback-desk/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/ahmedbebars/callback-desk/actions/workflows/codeql.yml/badge.svg"></a>
   <a href="https://github.com/ahmedbebars/callback-desk/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ahmedbebars/callback-desk?sort=semver"></a>
@@ -21,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ahmedbebars.github.io/callback-desk/"><b>Try it</b></a> ·
   <a href="#getting-started"><b>Getting started</b></a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="docs/calling-rules.md">Calling rules</a> ·
@@ -74,7 +76,9 @@ Everything on this page is made up: the leads are the app's own examples, with p
 
 ## Getting started
 
-You need nothing but a web server for the `app/` folder. With Node 22 or newer:
+**Try it first: [ahmedbebars.github.io/callback-desk](https://ahmedbebars.github.io/callback-desk/).** The demo is the latest release with its example leads. What you add there stays in your own browser, like everywhere else, and it installs on a phone from that link too.
+
+To run your own copy you need nothing but a web server for the `app/` folder. With Node 22 or newer:
 
 ```bash
 git clone https://github.com/ahmedbebars/callback-desk.git
@@ -122,7 +126,7 @@ app/              the app: index.html, the service worker, the manifest and the 
 docs/             calling rules, self-hosting, the Arabic README, the README pictures
 tests/            engine.test.mjs (the logic), layout_sweep.mjs (the page in a browser)
 tools/            serve.mjs, screenshots.mjs, make_icons.py (draws the icons)
-.github/          CI, CodeQL, Dependabot, issue and pull request templates
+.github/          CI, CodeQL, the demo on GitHub Pages, Dependabot, issue and pull request templates
 ```
 
 ## Roadmap

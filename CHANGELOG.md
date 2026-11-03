@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- **A demo on GitHub Pages**: [ahmedbebars.github.io/callback-desk](https://ahmedbebars.github.io/callback-desk/),
+  the latest release with its example leads. Each release publishes it again (`.github/workflows/pages.yml`).
+
 ## [1.0.0] - 2026-11-03
 
 The first public release.
