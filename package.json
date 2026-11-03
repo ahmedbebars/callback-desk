@@ -1,0 +1,23 @@
+{
+  "name": "callback-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Call back US property owners within the law: state calling hours, a do-not-call list, scripts, training and shift reports. One HTML file, English and Arabic.",
+  "license": "MIT",
+  "author": "Ahmed Bebars",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedbebars/callback-desk.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "lint": "node tests/app-script.mjs && npx --yes eslint@10.13.0 .",
+    "sweep": "node tests/layout_sweep.mjs",
+    "screenshots": "node tools/screenshots.mjs"
+  }
+}

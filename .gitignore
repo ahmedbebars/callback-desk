@@ -1,0 +1,10 @@
+# the app's script, copied out of app/index.html for the linter
+.lint/
+# pictures of the views the layout sweep flags
+sweep-shots/
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
