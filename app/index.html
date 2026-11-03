@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Callback Desk</title>
+<meta name="description" content="Call back US property owners within the law: calling hours by state, a do-not-call list, scripts, training and shift reports. Your data stays on this device.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EDF0F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E151B" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Callback Desk">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Base: room for a phone's notch and home bar, and no default margins. */
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: one sticky console bar (name, language), a four-tab strip, then a single working column that goes two-up on wide screens. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --surface2:#E3E8EE; --ink:#15222E; --muted:#566676; --line:#CBD4DC;
+  --accent:#0B6E70; --accent-ink:#FFFFFF; --good:#1F7A45; --warn:#9A5800; --bad:#B3321F;
+  --display:'Bricolage Grotesque','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151B; --surface:#16202A; --surface2:#1E2B37; --ink:#E6EDF3; --muted:#93A4B4; --line:#2B3946;
+    --accent:#4CC2C0; --accent-ink:#06292A; --good:#5FCB8B; --warn:#E8A94A; --bad:#F08A78; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --surface:#16202A; --surface2:#1E2B37; --ink:#E6EDF3; --muted:#93A4B4; --line:#2B3946;
+  --accent:#4CC2C0; --accent-ink:#06292A; --good:#5FCB8B; --warn:#E8A94A; --bad:#F08A78; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin-inline:auto;padding-block:12px 96px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.lang button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--muted);font-weight:500}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:10px;margin-block:6px 18px}
+@media(max-width:440px){.tabs{gap:2px;padding:3px}.tabs button{font-size:13px;padding:8px 2px;gap:3px}.tabs .n{padding:0 5px;font-size:11px}}
+.flow{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:9px}
+.flow li span{display:block;color:var(--muted);font-size:14px}
+.drillq{font-family:var(--display);font-size:26px;line-height:1.2;margin:12px 0;text-wrap:balance}
+.dbar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;direction:ltr;margin-bottom:6px}
+.dbar i{display:block;height:100%;background:var(--accent)}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.meter .mtop{display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--muted);margin-bottom:5px}
+.meter .mtop span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter .mtop b{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--ink);direction:ltr;text-align:start}
+.meter.done .dbar i{background:var(--good)}
+.report{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.55;background:var(--surface2);border-radius:8px;padding:10px 12px;margin:8px 0 0;max-height:300px;overflow:auto}
+.gloss{margin:0;display:grid;grid-template-columns:1fr;gap:12px 24px}
+@media(min-width:760px){.gloss{grid-template-columns:1fr 1fr}}
+.gloss dt{font-weight:600}
+.gloss dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+.gloss .ln{display:block}
+.tabs button{border:0;background:none;padding:9px 4px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tabs .n{font-family:var(--mono);font-size:12px;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:0 7px;line-height:18px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-family:var(--display);font-size:24px;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h3{font-family:var(--display);font-size:17px;margin:0 0 10px;letter-spacing:-.005em}
+.sub{color:var(--muted);margin:4px 0 0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;margin-bottom:14px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;color:var(--muted);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500;line-height:1.3}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card+.card{margin-top:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row1{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;justify-content:space-between}
+.lname{font-weight:600;font-size:17px}
+.prop{color:var(--muted);overflow-wrap:anywhere}
+.mono{font-family:var(--mono);font-size:14px;direction:ltr;unicode-bidi:isolate}
+.tel{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.tel:hover{text-decoration-thickness:2px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:1px 10px;font-size:12.5px;font-weight:500;background:var(--surface2);color:var(--ink);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good)}
+.pill.wait{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,var(--surface));color:var(--bad)}
+.pill.win{white-space:normal}
+.srules{margin:6px 0 0;padding-inline-start:20px;font-size:14px}
+.srules li{margin-bottom:2px}
+.outs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.outs .btn{font-size:13px;padding:5px 10px}
+.btn.o-int,.btn.o-won{background:color-mix(in srgb,var(--good) 12%,var(--surface));border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+.btn.o-cb{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.btn.o-dnc{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.later{display:flex;flex-direction:column}
+.later button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.later button:last-child{border-bottom:0}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px 18px;color:var(--muted);text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 200px;min-width:0}
+input[type=text],input[type=search],input[type=number],input[type=datetime-local],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+textarea{resize:vertical;min-height:84px}
+label{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:4px;letter-spacing:.02em}
+.fields{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.fields.two{grid-template-columns:1fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.lrow:hover{border-color:var(--muted)}
+.lrow .r{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.sheetbg{position:fixed;inset:0;background:rgba(8,14,20,.55);z-index:30;display:flex;justify-content:center;align-items:flex-end}
+@media(min-width:760px){.sheetbg{align-items:center}}
+.sheet{background:var(--surface);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+@media(min-width:760px){.sheet{border-radius:16px}}
+.sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.hist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.hist li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist .t{color:var(--muted);font-family:var(--mono);font-size:12.5px;direction:ltr;unicode-bidi:isolate}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(5,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-family:var(--display);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px;border-bottom:1px solid var(--line);direction:ltr}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
+.col .v{font-size:10.5px;font-family:var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.col .b{width:100%;max-width:30px;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.col .b.none{background:var(--line);height:2px!important}
+.col .b.stack2{background:var(--surface2);display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);border-bottom:0}
+.col .b.stack2 i{display:block;background:var(--accent);width:100%}
+.axis{display:flex;gap:4px;direction:ltr;margin-top:4px}
+.axis span{flex:1;text-align:center;font-size:11px;font-family:var(--mono);color:var(--muted);min-width:0}
+.axis small{display:block;font-size:10px;opacity:.8}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bars div.l{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;font-size:14px}
+.bars .track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;direction:ltr}
+.bars .track i{display:block;height:100%;background:var(--accent)}
+.bars .num{text-align:end;font-family:var(--mono);font-size:13px}
+.script{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;direction:ltr;text-align:left;font-size:14.5px;margin:8px 0}
+.tip{font-size:13.5px;color:var(--muted);margin:0}
+.toast{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));z-index:40;pointer-events:none}
+.toast>div{pointer-events:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 14px;display:flex;align-items:center;gap:14px;font-size:14px}
+.toast button{background:none;border:0;color:var(--bg);text-decoration:underline;cursor:pointer;font-weight:600}
+.note{border-inline-start:3px solid var(--warn);padding:6px 12px;background:color-mix(in srgb,var(--warn) 8%,var(--surface));border-radius:0 8px 8px 0}
+[dir=rtl] .note{border-radius:8px 0 0 8px}
+details summary{cursor:pointer;font-weight:600}
+@media(max-width:480px){.bars div.l{grid-template-columns:96px 1fr 28px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="sheetHost"></div>
+<div id="toastHost"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='callback-desk-v1';
+var TZ={ET:'America/New_York',CT:'America/Chicago',MT:'America/Denver',AZ:'America/Phoenix',PT:'America/Los_Angeles',AK:'America/Anchorage',HI:'Pacific/Honolulu'};
+/* State: [name, main time zone, second zone]. A second zone means the state is split between two. */
+var STATES={AL:['Alabama','CT'],AK:['Alaska','AK'],AZ:['Arizona','AZ'],AR:['Arkansas','CT'],CA:['California','PT'],CO:['Colorado','MT'],CT:['Connecticut','ET'],
+ DE:['Delaware','ET'],DC:['District of Columbia','ET'],FL:['Florida','ET','CT'],GA:['Georgia','ET'],HI:['Hawaii','HI'],ID:['Idaho','MT','PT'],IL:['Illinois','CT'],
+ IN:['Indiana','ET','CT'],IA:['Iowa','CT'],KS:['Kansas','CT','MT'],KY:['Kentucky','ET','CT'],LA:['Louisiana','CT'],ME:['Maine','ET'],MD:['Maryland','ET'],
+ MA:['Massachusetts','ET'],MI:['Michigan','ET','CT'],MN:['Minnesota','CT'],MS:['Mississippi','CT'],MO:['Missouri','CT'],MT:['Montana','MT'],NE:['Nebraska','CT','MT'],
+ NV:['Nevada','PT'],NH:['New Hampshire','ET'],NJ:['New Jersey','ET'],NM:['New Mexico','MT'],NY:['New York','ET'],NC:['North Carolina','ET'],ND:['North Dakota','CT','MT'],
+ OH:['Ohio','ET'],OK:['Oklahoma','CT'],OR:['Oregon','PT','MT'],PA:['Pennsylvania','ET'],RI:['Rhode Island','ET'],SC:['South Carolina','ET'],SD:['South Dakota','CT','MT'],
+ TN:['Tennessee','CT','ET'],TX:['Texas','CT','MT'],UT:['Utah','MT'],VT:['Vermont','ET'],VA:['Virginia','ET'],WA:['Washington','PT'],WV:['West Virginia','ET'],
+ WI:['Wisconsin','CT'],WY:['Wyoming','MT']};
+function parseState(a){var m=String(a||'').toUpperCase().match(/(?:^|[\s,])([A-Z]{2})\.?(?:\s+\d{5}(?:-\d{4})?)?\s*$/);return m&&STATES[m[1]]?m[1]:'';}
+var DAY=86400000, HOUR=3600000;
+var OUTS=['vm','na','cb','int','won','ni','dnc'];
+var CLOSED=['ni','dnc','won'];
+
+var I18={
+en:{
+ app:'Callback Desk', tToday:'Today', tLeads:'Leads', tScripts:'Scripts', tStats:'Stats',
+ dueNow:'Due now', dueSub:'Calling hours follow the owner’s state (federal rule: 8:00 to 21:00). Leads outside their hours or at their daily limit are listed last.',
+ nothingDue:'Nothing due right now. New numbers and follow-ups show up here as they come due.',
+ later:'Coming up', examples:'These are example leads so you can see how it works.', clearEx:'Clear examples',
+ vm:'Left voicemail', na:'No answer', cb:'Call back later', int:'Interested', won:'Qualified, hand off', ni:'Not interested', dnc:'Do not call', new:'New',
+ vmS:'Voicemail', naS:'No answer', cbS:'Callback', intS:'Interested', wonS:'Qualified', niS:'Not interested', dncS:'Do not call',
+ open:'Open', localTime:'Local', canCall:'Open to call', closedNow:'Window closed',
+ attempts:'attempts', attempt:'attempt', last:'last', never:'not called yet', next:'Next call',
+ name:'Name', phone:'Phone', prop:'Property', tz:'Time zone', notes:'Notes', callNote:'Note for this call (optional)',
+ history:'Call history', noHistory:'No calls logged yet.', logCall:'Log this call', close:'Close', del:'Delete lead', delSure:'Tap again to delete for good',
+ dncLocked:'Marked do not call. Do not contact this number again.', reopen:'Allow calls again',
+ addLead:'Add lead', pasteMany:'Paste many', add:'Add', cancel:'Cancel', search:'Search name, phone or property',
+ fAll:'All', fDue:'Due', fNew:'New', fOpen:'In progress', fClosed:'Closed',
+ pasteHelp:'One per line: name, phone, property address ending with the state (14 Oak St, Austin TX). A time zone at the end (ET, CT, MT, AZ, PT, AK, HI) is optional.', added:'added', skipped:'skipped',
+ needNamePhone:'Add at least a name and a phone number.',
+ noLeads:'No leads match. Add one above or paste a list.',
+ exportLeads:'Export leads', exportLog:'Export call log', copiedCsv:'Copied to clipboard', saved:'Saved',
+ isDnc:function(d){return 'This number asked not to be called ('+d+'). Not added.';},
+ isDup:function(n){return 'Already in your list as '+n+'. Not added.';},
+ nDup:'already listed', nDnc:'do not call',
+ dncCount:function(n){return n+(n===1?' number is':' numbers are')+' on the do-not-call list. They stay blocked even if the lead is deleted or pasted again.';},
+ reopenSure:'Only if they asked to be called. Tap again',
+ dataTitle:'Backup and export', backup:'Back up all data', restore:'Restore from backup',
+ lastBackup:function(a){return 'Last backup: '+a+'.';}, neverBackup:'No backup yet. Your leads are stored only on this device.',
+ backupTip:'Back up at least once a week and keep the file somewhere safe, like your email or Drive. Restoring merges: nothing on this device gets deleted.',
+ badBackup:'That file is not a Callback Desk backup.',
+ restoreAsk:function(n,d,at){return 'Backup from '+at+': '+n+(n===1?' lead, ':' leads, ')+d+(d===1?' do-not-call number':' do-not-call numbers')+'. Merge into this device?';},
+ merge:'Merge', restored:function(a,u,d){return 'Restored: '+a+' new, '+u+' updated, '+d+' do-not-call';},
+ thisShift:'This shift', since:'Started', noShift:'Starts with your first call', hShort:'h', mShort:'m',
+ goalsTitle:'Change targets', goalsTip:'Targets are per shift and saved on this device. A shift ends after 6 hours with no calls.',
+ repTitle:'End-of-shift report', repLast:'Last shift report', repShift:'Shift', repHot:'Qualified and interested', repDue:'Still due now',
+ copyRep:'Copy report', waRep:'Send on WhatsApp', copiedR:'Report copied', noRep:'Log a call and the report fills in here by itself.',
+ logged:'Logged', undo:'Undo',
+ calls:'Calls', convs:'Conversations', rate:'Contact rate', interested:'Interested', appts:'Qualified',
+ byHour:'Contact rate by hour', byHourSub:'Share of calls that reached a person, by the lead’s local hour (24h). Small numbers underneath are calls made.',
+ perDay:'Calls per day', perDaySub:'Last 7 days. Filled part is calls that reached a person.',
+ outcomes:'Outcomes', bestHour:function(h,r,n){return 'Best hour so far: '+h+':00 local, '+r+'% reached a person ('+n+' calls).';},
+ noBest:'Not enough calls yet to name a best hour. A few more calls and this fills in.',
+ exampleStats:'Stats include the example leads until you clear them.',
+ sName:'Your name', sCompany:'Company you call for', sPhone:'Callback number', sOffer:'What you offer (short phrase)',
+ sDial:'Call with (this device)', dial_tel:'Phone app (tel:)', dial_dp:'Dialpad app', dial_dpweb:'Dialpad via dialpad.com link', dialTip:'Dialpad must be installed and signed in on this device; if it isn’t, pick Phone app. The call still logs only when you tap an outcome here.',
+ offerDef:'a quick, no-obligation look at your options',
+ setup:'Fill these in once. They drop into every script below.', pickLead:'Fill in for lead', noLead:'None (use placeholders)',
+ vmTitle:'Voicemail scripts', openTitle:'Opening the call', objTitle:'When they push back',
+ copy:'Copy', copied:'Copied', call:'Call', rules:'Calling rules to stay on the right side of',
+ rule1:'Call only when the lead’s card says Open to call. The app checks the owner’s state hours, holidays and daily call limit.',
+ rule2:'If someone says stop, say sorry, mark Do not call, and never call that number again.',
+ rule3:'Say only what is true about why you are calling and what you offer. Ask your company how it handles the national Do Not Call list.',
+ qual:'Seller qualification',motiv:'Motivation',motivPh:'Why are they selling?',cond:'Property condition',ask:'Asking price',time:'Timeline',answered:'answered',handoff:'Copy handoff summary',copiedH:'Summary copied',qTitle:'Qualifying questions',langName:'EN',
+ st:'Owner’s state', stAny:'Not set', stFromAddr:'From the address', tzAuto:'Auto (from state)',
+ stTip:'Calling hours follow this state. The app reads it from the property address; change it if the owner lives somewhere else.',
+ splitTz:'This state has two time zones. Until you choose one, the app allows only the hours that are open in both.',
+ noStateShort:'Add owner’s state', holiday:'Holiday, no calls', opens:'opens',
+ capHit:function(n){return 'Limit: '+n+' calls in 24h';},
+ rulesTitle:'State rules the app enforces', rulesAll:'Every other state: 8:00 to 21:00, the federal rule.',
+ rulesNote:'Checked October 2026. These laws change; confirm them with a US lawyer or your client before relying on them.',
+ rHolNote:'Holidays are the US federal list plus each state’s main extra ones; a governor can declare more.', rSat:'Sat', rSun:'Sun', rNoSun:'no Sunday calls', rNoHol:'no calls on holidays',
+ rCap:function(n){return 'max '+n+' calls per 24h';},
+ tTrain:'Training', trainSub:'Ten minutes before each shift: walk through the call, run a few objection drills, and look up any word you are unsure of.',
+ flowTitle:'The call, step by step', drillTitle:'Objection drill', drillSub:'Say your answer out loud before the timer runs out, then compare it with the model answer.',
+ dReady:'Press start. You get one objection and 20 seconds to answer it out loud.', dStart:'Start drill', dShow:'Show answer',
+ dGood:'Got it, next', dAgain:'Needs work, next', dSec:'seconds left', dWeak:'Needs the most practice:',
+ dToday:function(n){return n+(n===1?' drill today':' drills today');},
+ glossTitle:'Real-estate words', glossSub:'Terms sellers and managers use, with what they mean.'
+},
+ar:{
+ app:'مكتب المتابعة', tToday:'النهاردة', tLeads:'الأرقام', tScripts:'السكريبتات', tStats:'الإحصائيات',
+ dueNow:'مطلوب الاتصال دلوقتي', dueSub:'مواعيد الاتصال بتمشي على ولاية المالك (القاعدة الفيدرالية من 8 الصبح لـ 9 بالليل). اللي برة مواعيده أو وصل للحد اليومي بيظهر في الآخر.',
+ nothingDue:'مفيش حاجة مطلوبة دلوقتي. الأرقام الجديدة والمتابعات هتظهر هنا لما يجي معادها.',
+ later:'الجاي', examples:'دي أرقام تجريبية عشان تشوف البرنامج بيشتغل إزاي.', clearEx:'امسح التجريبي',
+ vm:'سيبت رسالة صوتية', na:'محدش رد', cb:'اتصل تاني', int:'مهتم', won:'مؤهل وجاهز للتسليم', ni:'مش مهتم', dnc:'ممنوع الاتصال', new:'جديد',
+ vmS:'رسالة صوتية', naS:'محدش رد', cbS:'متابعة', intS:'مهتم', wonS:'مؤهل', niS:'مش مهتم', dncS:'ممنوع',
+ open:'افتح', localTime:'الوقت عنده', canCall:'تقدر تكلمه', closedNow:'الوقت مش مناسب',
+ attempts:'محاولات', attempt:'محاولة', last:'آخر واحدة', never:'لسه ما اتكلمش', next:'المكالمة الجاية',
+ name:'الاسم', phone:'الرقم', prop:'العقار', tz:'التوقيت', notes:'ملاحظات', callNote:'ملاحظة على المكالمة (اختياري)',
+ history:'سجل المكالمات', noHistory:'لسه مفيش مكالمات مسجلة.', logCall:'سجل المكالمة', close:'اقفل', del:'احذف الرقم', delSure:'اضغط تاني للحذف نهائي',
+ dncLocked:'الرقم ده مسجل ممنوع الاتصال. متكلمهوش تاني.', reopen:'اسمح بالاتصال تاني',
+ addLead:'أضف رقم', pasteMany:'الصق كتير', add:'أضف', cancel:'إلغاء', search:'ابحث بالاسم أو الرقم أو العقار',
+ fAll:'الكل', fDue:'مطلوب', fNew:'جديد', fOpen:'جاري', fClosed:'مقفول',
+ pasteHelp:'سطر لكل رقم: الاسم، الرقم، عنوان العقار وفي آخره الولاية (14 Oak St, Austin TX). التوقيت في الآخر (ET, CT, MT, AZ, PT, AK, HI) اختياري.', added:'اتضاف', skipped:'اتتجاهل',
+ needNamePhone:'اكتب الاسم والرقم على الأقل.',
+ noLeads:'مفيش نتايج. أضف رقم من فوق أو الصق قايمة.',
+ exportLeads:'تصدير الأرقام', exportLog:'تصدير سجل المكالمات', copiedCsv:'اتنسخ الملف', saved:'اتحفظ',
+ isDnc:function(d){return 'الرقم ده طلب محدش يكلمه ('+d+'). ماتضافش.';},
+ isDup:function(n){return 'الرقم ده موجود عندك باسم '+n+'. ماتضافش.';},
+ nDup:'موجود قبل كده', nDnc:'ممنوع الاتصال',
+ dncCount:function(n){return n+' رقم في قايمة ممنوع الاتصال. بيفضلوا ممنوعين حتى لو العميل اتمسح أو اتلصق تاني.';},
+ reopenSure:'بس لو هو اللي طلب تكلمه. اضغط تاني',
+ dataTitle:'النسخة الاحتياطية والتصدير', backup:'احفظ نسخة احتياطية', restore:'استرجع من نسخة',
+ lastBackup:function(a){return 'آخر نسخة: '+a+'.';}, neverBackup:'مفيش نسخة احتياطية لسه. الأرقام متخزنة على الجهاز ده بس.',
+ backupTip:'احفظ نسخة مرة في الأسبوع على الأقل وحط الملف في مكان آمن، زي إيميلك أو Drive. الاسترجاع بيدمج: مفيش حاجة على الجهاز ده بتتمسح.',
+ badBackup:'الملف ده مش نسخة احتياطية من Callback Desk.',
+ restoreAsk:function(n,d,at){return 'نسخة من '+at+': '+n+' عميل و'+d+' رقم ممنوع. أدمجها على الجهاز ده؟';},
+ merge:'ادمج', restored:function(a,u,d){return 'اتسترجع: '+a+' جديد، '+u+' اتحدث، '+d+' ممنوع';},
+ thisShift:'الشيفت ده', since:'بدأ', noShift:'بيبدأ مع أول مكالمة', hShort:' س', mShort:' د',
+ goalsTitle:'غير الأهداف', goalsTip:'الأهداف لكل شيفت ومتحفظة على الجهاز ده. الشيفت بيخلص لما يعدي 6 ساعات من غير مكالمات.',
+ repTitle:'تقرير آخر الشيفت', repLast:'تقرير الشيفت اللي فات', repShift:'الشيفت', repHot:'المؤهلين والمهتمين', repDue:'لسه مطلوب دلوقتي',
+ copyRep:'انسخ التقرير', waRep:'ابعته واتساب', copiedR:'اتنسخ التقرير', noRep:'سجل مكالمة والتقرير هيتعمل هنا لوحده.',
+ logged:'اتسجل', undo:'تراجع',
+ calls:'مكالمات', convs:'كلام فعلي', rate:'نسبة الوصول', interested:'مهتمين', appts:'مؤهلين',
+ byHour:'نسبة الوصول حسب الساعة', byHourSub:'كام مكالمة وصلت لشخص فعلاً، حسب ساعة الشخص نفسه (24 ساعة). الرقم الصغير تحت هو عدد المكالمات.',
+ perDay:'مكالمات كل يوم', perDaySub:'آخر 7 أيام. الجزء الملون هو المكالمات اللي وصلت لشخص.',
+ outcomes:'النتايج', bestHour:function(h,r,n){return 'أحسن ساعة حتى دلوقتي: '+h+':00 بتوقيتهم، '+r+'% وصلت ('+n+' مكالمة).';},
+ noBest:'لسه مفيش مكالمات كفاية عشان نحدد أحسن ساعة. كمان شوية مكالمات وهتظهر.',
+ exampleStats:'الإحصائيات فيها الأرقام التجريبية لحد ما تمسحها.',
+ sName:'اسمك', sCompany:'الشركة اللي بتكلم باسمها', sPhone:'رقم الرد', sOffer:'إيه اللي بتعرضه (جملة قصيرة)',
+ sDial:'الاتصال من (الجهاز ده)', dial_tel:'تطبيق التليفون (tel:)', dial_dp:'تطبيق Dialpad', dial_dpweb:'Dialpad عن طريق رابط dialpad.com', dialTip:'لازم Dialpad يكون متسطب ومسجل دخول على الجهاز ده، ولو مش متسطب اختار تطبيق التليفون. المكالمة بتتسجل هنا بس لما تدوس على نتيجة المكالمة.',
+ offerDef:'a quick, no-obligation look at your options',
+ setup:'املاهم مرة واحدة وهيتكتبوا تلقائي في كل السكريبتات.', pickLead:'املا بيانات الشخص', noLead:'مفيش (استخدم المكان الفاضي)',
+ vmTitle:'سكريبتات الرسالة الصوتية', openTitle:'إزاي تبدأ المكالمة', objTitle:'لما يعترض',
+ copy:'انسخ', copied:'اتنسخ', call:'اتصل', rules:'قواعد الاتصال عشان تفضل في الأمان',
+ rule1:'كلم بس لما الكارت يقول «تقدر تكلمه». التطبيق بيراجع مواعيد ولاية المالك والأجازات والحد اليومي للمكالمات.',
+ rule2:'لو حد قال توقف، اعتذر، سجله «ممنوع الاتصال»، ومتكلمهوش تاني أبداً.',
+ rule3:'قول الحقيقة بس عن سبب المكالمة واللي بتعرضه. اسأل شركتك بتتعامل إزاي مع قائمة Do Not Call القومية.',
+ qual:'تأهيل البائع',motiv:'الدافع',motivPh:'ليه بيبيع؟',cond:'حالة العقار',ask:'السعر اللي عايزه',time:'الوقت المتوقع',answered:'اتجاوب',handoff:'انسخ ملخص التسليم',copiedH:'اتنسخ الملخص',qTitle:'أسئلة التأهيل',langName:'عربي',
+ st:'ولاية المالك', stAny:'مش محددة', stFromAddr:'من العنوان', tzAuto:'تلقائي (من الولاية)',
+ stTip:'مواعيد الاتصال بتمشي على الولاية دي. التطبيق بياخدها من عنوان العقار، غيّرها لو المالك ساكن في ولاية تانية.',
+ splitTz:'الولاية دي فيها توقيتين. لحد ما تختار واحد، التطبيق هيسمح بس بالساعات المفتوحة في الاتنين.',
+ noStateShort:'حدد ولاية المالك', holiday:'أجازة رسمية، ممنوع الاتصال', opens:'يفتح',
+ capHit:function(n){return 'وصل للحد: '+n+' مكالمات في 24 ساعة';},
+ rulesTitle:'قواعد الولايات اللي التطبيق بيطبقها', rulesAll:'باقي الولايات: من 8 الصبح لـ 9 بالليل، القاعدة الفيدرالية.',
+ rulesNote:'اتراجعت في أكتوبر 2026. القوانين دي بتتغير، فاتأكد منها مع محامي أمريكي أو العميل قبل ما تعتمد عليها.',
+ rHolNote:'الأجازات محسوبة على القايمة الفيدرالية الأمريكية مع أهم أجازات كل ولاية، والحاكم ممكن يعلن أجازات زيادة.', rSat:'السبت', rSun:'الحد', rNoSun:'ممنوع يوم الحد', rNoHol:'ممنوع في الأجازات الرسمية',
+ rCap:function(n){return 'أقصى حد '+n+' مكالمات في 24 ساعة';},
+ tTrain:'التدريب', trainSub:'عشر دقايق قبل كل شيفت: راجع خطوات المكالمة، اعمل كام تمرين على الاعتراضات، وبص على أي كلمة مش متأكد منها.',
+ flowTitle:'المكالمة خطوة بخطوة', drillTitle:'تمرين الاعتراضات', drillSub:'قول ردك بصوت عالي قبل ما الوقت يخلص، وبعدين قارنه بالرد النموذجي.',
+ dReady:'اضغط ابدأ. هيظهرلك اعتراض واحد وقدامك 20 ثانية ترد عليه بصوت عالي.', dStart:'ابدأ التمرين', dShow:'وريني الرد',
+ dGood:'تمام، اللي بعده', dAgain:'محتاج تمرين، اللي بعده', dSec:'ثانية فاضلة', dWeak:'محتاج تمرين أكتر على:',
+ dToday:function(n){return n+' تمرين النهاردة';},
+ glossTitle:'مصطلحات العقارات', glossSub:'كلمات بيقولها البائعين والمديرين، ومعناها.'
+}};
+
+var VM=[
+ {t:{en:'Short and local',ar:'قصيرة ومحلية'},
+  tip:{en:'Under 30 seconds. Name and street first so it sounds written for them.',ar:'أقل من 30 ثانية. الاسم واسم الشارع أول حاجة عشان تحسه مكتوبة لهم.'},
+  s:'Hi {name}, this is {me} with {company}. I’m calling about your property on {street}. I had a quick question that might save you some time. You can reach me at {phone}. That’s {phone}. Again, this is {me}. Thanks, and have a good day.'},
+ {t:{en:'Reason first',ar:'السبب أولاً'},
+  tip:{en:'Use when the first message got no reply. Gives one clear reason to call back.',ar:'استخدمها لما الرسالة الأولى ميتردش عليها. بتعطيه سبب واحد واضح يرجع يكلمك.'},
+  s:'Hi {name}, {me} here with {company}. I’m following up about {street}. We help owners with {offer}, and I’d like two minutes to see if it fits you. No pressure either way. My number is {phone}. Call or text, whichever is easier.'},
+ {t:{en:'Last try, friendly',ar:'آخر محاولة بشكل ودود'},
+  tip:{en:'For the fourth or fifth attempt. Gives them an easy way out, which often gets a reply.',ar:'للمحاولة الرابعة أو الخامسة. بتديهم مخرج سهل، وكتير بيردوا بسببه.'},
+  s:'Hi {name}, it’s {me} at {company}. I’ve tried you a few times about {street}, so this is my last call. If now isn’t the right time, no problem at all, just let me know and I’ll stop calling. If you’re still curious, I’m at {phone}. Take care.'}
+];
+var OPEN={t:{en:'Opening line',ar:'جملة البداية'},
+  tip:{en:'Ask permission for their time, then one easy question. Stop talking and listen.',ar:'استأذن في وقتهم، وبعدين سؤال سهل واحد. وبعدها اسكت واسمع.'},
+  s:'Hi, is this {name}? Hi {name}, this is {me} with {company}. I’m following up about your property on {street}. Did I catch you at an okay time? I’ll keep it under a minute. We help owners with {offer}. Can I ask two quick questions so I don’t waste your time?'};
+var QUAL=[
+ {t:{en:'Motivation',ar:'الدافع'},tip:{en:'The most important answer. Let them talk, do not fill the silence.',ar:'أهم إجابة. سيبه يتكلم ومتملاش الصمت.'},
+  s:'What\u2019s got you thinking about selling the place on {street}?'},
+ {t:{en:'Condition',ar:'الحالة'},tip:{en:'Name the big items so they answer with specifics.',ar:'اذكر البنود الكبيرة عشان يجاوب بتفاصيل.'},
+  s:'How would you describe the condition of the house? Anything major going on with the roof, HVAC, plumbing or foundation?'},
+ {t:{en:'Asking price',ar:'السعر'},tip:{en:'Ask what they need, do not suggest a number first.',ar:'اسأله هو عايز كام، وماتقترحش رقم الأول.'},
+  s:'If we could make this simple and easy for you, what number would you need to see to feel good about it?'},
+ {t:{en:'Timeline',ar:'الوقت'},tip:{en:'Give two choices, it gets a clearer answer.',ar:'اديه اختيارين، بتجيب إجابة أوضح.'},
+  s:'Ideally, when would you like to be all done, within the next few weeks, or is later in the year fine?'}
+];
+var OBJ=[
+ {q:'“Not interested.”',tip:{en:'Ask once, gently. If they repeat it, thank them and mark Not interested.',ar:'اسأل مرة واحدة بلطف. لو كررها اشكره وسجل «مش مهتم».'},
+  s:'Totally understand. So I don’t bother you for no reason, was it the timing, or is the property off the table?'},
+ {q:'“Send me an email.”',tip:{en:'Get the address and agree on a follow-up day so the email isn’t the end.',ar:'خد الإيميل واتفق على يوم متابعة عشان الإيميل ميبقاش النهاية.'},
+  s:'Happy to. What’s the best email? I’ll send one short note, and I’ll check back Thursday to see if it made sense. Does that work?'},
+ {q:'“I’m busy right now.”',tip:{en:'Offer two times. A choice gets a yes more often than “when’s good?”.',ar:'اعرض معادين. الاختيار بيجيب موافقة أكتر من «امتى مناسب؟».'},
+  s:'No problem at all. Would later today or tomorrow morning be better for a quick ten minutes?'},
+ {q:'“I already have an agent.”',tip:{en:'Don’t argue. Leave the door open and move on.',ar:'متجادلش. اترك الباب مفتوح وامشي.'},
+  s:'That’s great, I’m not trying to get in the way. If anything changes, would it be okay if I leave my number with you?'},
+ {q:'“How did you get my number?”',tip:{en:'Answer only with what is true. If you don’t know where the lead came from, say so and ask your manager.',ar:'جاوب بالحقيقة فقط. لو مش عارف الرقم جه منين قول كده واسأل مديرك.'},
+  s:'Your number came to us through a request about the property on {street}. If you’d rather not hear from us, I’ll mark that right now.'},
+ {q:'“What’s your offer?”',tip:{en:'Don’t give a number on the first call. Get the condition and timeline first, then hand off.',ar:'متديش رقم في أول مكالمة. اعرف الحالة والوقت الأول، وبعدين سلّم للمدير.'},
+  s:'Fair question. I don’t want to throw out a number before I know the house. If you tell me a bit about its condition, we can come back with a real number. Is that okay?'},
+ {q:'“Zillow says it’s worth more.”',tip:{en:'Agree, don’t argue. Explain what is different about your offer.',ar:'وافقه ومتجادلش. اشرحله إيه اللي مختلف في عرضك.'},
+  s:'You may be right, and if top dollar is the goal, listing with an agent could get you there. What we offer is different: {offer}. Would that be worth a look?'},
+ {q:'“Is this a scam?”',tip:{en:'Stay calm. Give your full name, company and callback number so they can check you.',ar:'خليك هادي. قول اسمك كامل واسم الشركة ورقم الرد عشان يقدر يتأكد منك.'},
+  s:'I understand, you should be careful. I’m {me} with {company}. You can call us back at {phone}, and nothing happens unless you agree to it in writing.'},
+ {q:'“I need to talk to my wife first.”',tip:{en:'Respect it. Book a time when both of them can be on the call.',ar:'احترم ده. احجز معاد يكونوا الاتنين موجودين فيه على المكالمة.'},
+  s:'Of course, it’s a decision for both of you. When’s a good time for a quick call when you’re both around?'},
+ {q:'“Stop calling me.”',tip:{en:'Apologize, press Do not call in the app, never call again.',ar:'اعتذر، اضغط «ممنوع الاتصال» في البرنامج، ومتكلمهوش تاني.'},
+  s:'Understood, I’m taking your number off the list right now. Sorry for the interruption, and have a good day.'}
+];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+/* tel: link for tap-to-call; 10-digit numbers are taken as US (+1). */
+function telHref(p){var d=String(p==null?'':p).replace(/[^\d+]/g,''); if(/^\d{10}$/.test(d))d='+1'+d; else if(/^1\d{10}$/.test(d))d='+'+d; return 'tel:'+d;}
+/* Which app a tap on the number opens (per device, Dialpad app unless changed). Link formats from Dialpad's
+   help article "Enable Click to Call on Third Party Apps": dialpad:+1..., https://dialpad.com/launch?phone=+1... */
+var DIALERS=['dp','dpweb','tel'];
+function dialer(){return S.settings.dialer||'dp';}
+function callAttrs(p){
+  var n=telHref(p).slice(4), d=dialer();
+  if(d==='dp')return 'href="dialpad:'+n+'"';
+  if(d==='dpweb')return 'href="https://dialpad.com/launch?phone='+encodeURIComponent(n)+'" target="_blank" rel="noopener"';
+  return 'href="tel:'+n+'"';
+}
+function uid(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+/* ---------- state ---------- */
+var S=null;
+var UI={tab:'today',q:'',filter:'all',openId:null,showAdd:false,showPaste:false,confirmDel:false,scriptLead:'',undo:null,drill:{i:-1,phase:'idle',t0:0}};
+
+/* ---------- training content ---------- */
+var FLOW=[
+ {t:{en:'Confirm the name',ar:'أكد الاسم'},d:{en:'“Hi, is this Dana?” Wait for a yes before anything else.',ar:'«⁨Hi, is this Dana?⁩» واستنى يقول أيوه قبل أي حاجة.'}},
+ {t:{en:'Ask for their time',ar:'استأذن في وقته'},d:{en:'“Did I catch you at an okay time?” If not, book a time they choose and end politely.',ar:'«⁨Did I catch you at an okay time?⁩» لو لأ، احجز معاد هو يختاره واقفل بأدب.'}},
+ {t:{en:'Give one reason',ar:'سبب واحد'},d:{en:'One sentence: who you are and why you are calling about the property.',ar:'جملة واحدة: إنت مين وبتكلمه ليه بخصوص العقار.'}},
+ {t:{en:'Ask the four questions',ar:'الأربع أسئلة'},d:{en:'Motivation, condition, price, timeline. Let them do most of the talking.',ar:'الدافع، الحالة، السعر، الوقت. سيبه هو يتكلم أغلب الوقت.'}},
+ {t:{en:'Agree on the next step',ar:'اتفق على الخطوة الجاية'},d:{en:'A handoff to your manager, or a callback time they picked. Never end without one.',ar:'تسليم للمدير، أو معاد مكالمة هو اختاره. متقفلش من غير واحدة منهم.'}},
+ {t:{en:'Log it right away',ar:'سجل فورًا'},d:{en:'Outcome, a short note and the four answers, before you dial the next number.',ar:'النتيجة وملاحظة قصيرة والأربع إجابات، قبل ما تطلب الرقم اللي بعده.'}}
+];
+var GLOSS=[
+ {t:'As-is',en:'Sold in its current condition. The seller makes no repairs.',ar:'البيع بحالته، من غير ما البائع يصلّح حاجة.'},
+ {t:'Equity',en:'What the home is worth minus what is still owed on it.',ar:'قيمة البيت ناقص الفلوس اللي لسه عليه للبنك.'},
+ {t:'Mortgage',en:'The loan used to buy the home.',ar:'قرض البيت من البنك.'},
+ {t:'Lien',en:'A legal claim on the property for an unpaid debt.',ar:'حق قانوني على العقار بسبب دين ما اتدفعش.'},
+ {t:'Title',en:'Legal ownership of the property.',ar:'الملكية القانونية للعقار.'},
+ {t:'Probate',en:'The court process that handles an estate after the owner dies.',ar:'إجراءات المحكمة لتركة المالك بعد وفاته.'},
+ {t:'Pre-foreclosure',en:'The owner is behind on payments and the lender has started steps to take the home.',ar:'المالك متأخر في الأقساط والبنك بدأ إجراءات الحجز.'},
+ {t:'Foreclosure',en:'The lender takes the home after missed payments.',ar:'البنك بياخد البيت بسبب أقساط ما اتدفعتش.'},
+ {t:'Absentee owner',en:'Owns the property but lives somewhere else.',ar:'مالك العقار ساكن في مكان تاني.'},
+ {t:'Tenant-occupied',en:'Someone is renting the home and living in it.',ar:'فيه مستأجر ساكن فيه.'},
+ {t:'Vacant',en:'No one lives in the home.',ar:'فاضي، محدش ساكن فيه.'},
+ {t:'Motivated seller',en:'An owner with a real reason to sell soon.',ar:'بائع عنده سبب حقيقي يبيع قريب.'},
+ {t:'Comps',en:'Recent sales of similar homes nearby, used to price a home.',ar:'مبيعات بيوت شبهه قريبة منه، بتتستخدم في التسعير.'},
+ {t:'ARV',en:'After Repair Value: what the home would be worth fully fixed up.',ar:'قيمة البيت بعد التصليح الكامل.'},
+ {t:'Cash offer',en:'An offer to buy without a bank loan, so it can close faster.',ar:'عرض شرا كاش من غير قرض بنك، فبيخلص أسرع.'},
+ {t:'Listing',en:'Putting the home on the market with a real-estate agent.',ar:'عرض البيت للبيع عن طريق سمسار.'},
+ {t:'Closing',en:'The day the sale is completed and the money is paid.',ar:'يوم إتمام البيع ودفع الفلوس.'},
+ {t:'Closing costs',en:'Fees paid to complete the sale.',ar:'مصاريف إتمام البيع.'}
+];
+var DRILL_SECS=20, drillTimer=null;
+
+function seed(){
+  var now=Date.now(), d0=new Date(); d0.setUTCHours(0,0,0,0); var base=d0.getTime();
+  function at(daysAgo,utcHour){return base-daysAgo*DAY+utcHour*HOUR;}
+  var L=[
+   {id:uid(),name:'Dana Whitfield',phone:'(614) 555-0142',address:'418 Alder Creek Rd, Columbus OH',tz:'ET',notes:'',example:true,
+    log:[{t:at(4,15),out:'na',note:''},{t:at(3,19),out:'vm',note:''},{t:at(2,14),out:'na',note:''},{t:at(1,20),out:'vm',note:''}],next:now-2*HOUR},
+   {id:uid(),name:'Marcus Ellery',phone:'(972) 555-0178',address:'92 Ridgeview Dr, Plano TX',tz:'CT',notes:'Wife wants to be on the call.',example:true,
+    log:[{t:at(3,16),out:'vm',note:''},{t:at(2,22),out:'cb',note:'Asked me to try after the weekend.'}],next:now-1*HOUR},
+   {id:uid(),name:'Priya Raman',phone:'(208) 555-0103',address:'2210 Juniper Ln, Boise ID',tz:'MT',notes:'',example:true,log:[],next:null},
+   {id:uid(),name:'Tom Okafor',phone:'(253) 555-0165',address:'77 Harbor St, Tacoma WA',tz:'PT',notes:'Wants a number by Friday.',q:{motiv:'Relocating for a new job',cond:'light',ask:'$310,000',time:'m13'},example:true,
+    log:[{t:at(5,18),out:'vm',note:''},{t:at(3,20),out:'na',note:''},{t:at(2,21),out:'int',note:'Wants a number by Friday.'}],next:now+1*DAY},
+   {id:uid(),name:'Linda Kowalski',phone:'(937) 555-0120',address:'1304 Maple Ct, Dayton OH',tz:'ET',notes:'',example:true,
+    log:[{t:at(6,17),out:'na',note:''},{t:at(5,15),out:'ni',note:'Not selling this year.'}],next:null},
+   {id:uid(),name:'Greg Haldane',phone:'(303) 555-0194',address:'560 Aspen Way, Denver CO',tz:'MT',notes:'Prefers calls after 5pm.',q:{motiv:'Inherited the house, lives out of state',cond:'heavy',ask:'$185,000',time:'asap'},example:true,
+    log:[{t:at(2,17),out:'int',note:''},{t:at(1,18),out:'won',note:'Qualified. Wants to close within 30 days.'}],next:null}
+  ];
+  L.forEach(function(l){l.status=l.log.length?l.log[l.log.length-1].out:'new';});
+  return {v:1,lang:'en',settings:{me:'',company:'',phone:'',offer:''},leads:L};
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&o.leads) return o;}}catch(e){}
+  return seed();
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* Leads saved before owner states existed: read the state from the address. */
+function migrate(){
+  S.leads.forEach(function(l){
+    if(l.st!==undefined)return;
+    l.st=parseState(l.address);
+    if(l.st){var z=STATES[l.st];if(z.indexOf(l.tz)<1)l.tz=z[1];l.tzSet=false;}else l.tzSet=true;
+  });
+  /* Data saved before the do-not-call list existed: start it from leads marked do not call. */
+  if(!S.dnc){S.dnc={};S.leads.forEach(function(l){var k=phoneKey(l.phone);if(l.status==='dnc'&&k)S.dnc[k]={t:l.log.length?l.log[l.log.length-1].t:Date.now(),name:l.name,ex:l.example?1:0};});}
+}
+S=load();migrate();
+
+function T(k){var v=I18[S.lang][k]; return v==null?I18.en[k]:v;}
+function oLabel(k){return T(k);}
+function sLabel(k){return k==='new'?T('new'):T(k+'S');}
+
+/* ---------- time ---------- */
+var FMT={}, CLK={};
+function zoneParts(ts,tz){
+  var zone=TZ[tz]||(String(tz).indexOf('/')>0?tz:TZ.ET), f=FMT[zone]||(FMT[zone]=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'numeric'}));
+  var p=f.formatToParts(new Date(ts)), o={};
+  for(var i=0;i<p.length;i++)o[p[i].type]=p[i].value;
+  return {y:+o.year,m:+o.month,d:+o.day,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday),h:(+o.hour)%24,min:+o.minute};
+}
+function localHour(ts,tz){return zoneParts(ts,tz).h;}
+function localClock(ts,tz){var zone=TZ[tz]||TZ.ET;return (CLK[zone]||(CLK[zone]=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit'}))).format(new Date(ts));}
+
+/* US federal holidays plus a state's extra ones (xh): [month,day] fixed, [month,weekday,nth] moving (nth -1 = last),
+   'gf' Good Friday, 'mg' Mardi Gras, 'ed' Election Day. Fixed dates also block the weekday they are observed on. */
+var FED_HOL=[[1,1],[6,19],[7,4],[11,11],[12,25],[1,1,3],[2,1,3],[5,1,-1],[9,1,1],[10,1,2],[11,4,4]];
+function nthDow(y,m,dow,n){
+  if(n>0){var f=new Date(Date.UTC(y,m-1,1)).getUTCDay();return 1+(dow-f+7)%7+(n-1)*7;}
+  var last=new Date(Date.UTC(y,m,0)).getUTCDate(), ld=new Date(Date.UTC(y,m-1,last)).getUTCDay();return last-(ld-dow+7)%7;
+}
+function easter(y){
+  var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+      h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+  return Date.UTC(y,Math.floor(n/31)-1,n%31+1);
+}
+function isHoliday(y,m,d,xh){
+  var day=Date.UTC(y,m-1,d), list=xh?FED_HOL.concat(xh):FED_HOL;
+  for(var i=0;i<list.length;i++){
+    var x=list[i];
+    if(x==='gf'){if(day===easter(y)-2*DAY)return true;continue;}
+    if(x==='mg'){if(day===easter(y)-47*DAY)return true;continue;}
+    if(x==='ed'){if(m===11&&d===nthDow(y,11,1,1)+1)return true;continue;}
+    if(x.length===3){if(m===x[0]&&d===nthDow(y,m,x[1],x[2]))return true;continue;}
+    for(var yy=y;yy<=y+1;yy++){
+      var h=Date.UTC(yy,x[0]-1,x[1]), wd=new Date(h).getUTCDay();
+      if(day===h||day===h+(wd===6?-DAY:wd===0?DAY:0))return true;
+    }
+  }
+  return false;
+}
+
+/* Calling rules. wk: hours Mon-Sat as [start,end) in 24h decimals; sat/sun override (sun:0 = no calls);
+   hol: no calls on holidays (xh: the state's extra holidays); cap: most calls to one lead in any 24 hours;
+   zone: a fixed zone the hours are also checked in. The federal 8:00-21:00 always applies too.
+   State laws as checked October 2026; most cover selling to the person called, so applying them to
+   calls offering to buy property is the cautious reading (Utah's law covers those calls expressly). */
+var FED={wk:[8,21]};
+var RULES={
+ AL:{wk:[8,20],sun:0,hol:1,xh:[[4,1,4],[6,1,1],'mg']},  // Ala. Admin. Code r. 770-X-5-.17
+ CT:{wk:[9,20]},                                        // Conn. Gen. Stat. 42-288a
+ FL:{wk:[8,20],cap:3},                                  // Fla. Stat. 501.616(6)
+ KY:{wk:[10,21]},                                       // KRS 367.46955(16)
+ LA:{wk:[8,20],sun:0,hol:1,xh:['mg','gf',[11,1]]},      // La. R.S. 45:811; LPSC DNC order
+ MA:{wk:[8,20]},                                        // 201 CMR 12.02
+ MD:{wk:[8,20],cap:3},                                  // Md. Com. Law 14-4502
+ MI:{wk:[9,21]},                                        // MCL 750.540e
+ MS:{wk:[8,20],sun:0,zone:'Etc/GMT+6'},                 // Miss. Code 77-3-723: "Central Standard Time"
+ NM:{wk:[9,21]},                                        // NMSA 57-12-22
+ NV:{wk:[9,20]},                                        // NRS 598.0918
+ OK:{wk:[8,20],cap:3},                                  // 15 O.S. 775C.4
+ OR:{wk:[8,20],cap:3},                                  // ORS 646.563 (2025 ch. 580)
+ PA:{wk:[9,19],sun:0,hol:1,xh:['gf',[6,14],'ed']},      // 73 P.S. 2245, Act 47 of 2026
+ RI:{wk:[9,18],sat:[10,17],sun:0,hol:1,xh:[[8,1,2]]},   // R.I. Gen. Laws 5-61-3.6
+ SD:{wk:[9,21],sun:0},                                  // SDCL 37-30A-3
+ TX:{wk:[9,21],sun:[12,21]},                            // Tex. Bus. & Com. Code 301.051
+ UT:{wk:[8,21],sun:0,hol:1,xh:[[7,24]]},                // Utah Code 13-25a-103
+ WA:{wk:[8,20]},                                        // RCW 80.36.390
+ WY:{wk:[8,20]}                                         // Wyo. Stat. 40-12-302
+};
+function ruleFor(l){return RULES[l.st]||FED;}
+function zonesFor(l){var s=STATES[l.st];return (!s||l.tzSet)?[l.tz]:s.slice(1);}
+function closedWhy(ts,l){
+  var r=ruleFor(l), z=zonesFor(l);
+  if(r.zone)z=z.concat([r.zone]);
+  for(var i=0;i<z.length;i++){
+    var p=zoneParts(ts,z[i]), h=p.h+p.min/60;
+    if(r.hol&&isHoliday(p.y,p.m,p.d,r.xh))return 'hol';
+    var w=p.wd===0&&r.sun!==undefined?r.sun:(p.wd===6&&r.sat?r.sat:r.wk);
+    if(!w)return 'day';
+    if(h<Math.max(w[0],8)||h>=Math.min(w[1],21))return 'hours';
+  }
+  return '';
+}
+function capUntil(l){
+  var r=ruleFor(l);if(!r.cap)return 0;
+  var since=Date.now()-DAY, t=l.log.filter(function(e){return e.t>since;}).map(function(e){return e.t;}).sort(function(a,b){return a-b;});
+  return t.length<r.cap?0:t[t.length-r.cap]+DAY;
+}
+function hm(x){var h=Math.floor(x),m=Math.round((x-h)*60);return h+':'+(m<10?'0':'')+m;}
+function ruleText(r){
+  var out=[hm(r.wk[0])+'–'+hm(r.wk[1])+(r.zone?' CST':'')];
+  if(r.sat)out.push(T('rSat')+' '+hm(r.sat[0])+'–'+hm(r.sat[1]));
+  if(r.sun===0)out.push(T('rNoSun'));else if(r.sun)out.push(T('rSun')+' '+hm(r.sun[0])+'–'+hm(r.sun[1]));
+  if(r.hol)out.push(T('rNoHol'));
+  if(r.cap)out.push(T('rCap')(r.cap));
+  return out.join(' · ');
+}
+var CS={}, CSmin=0, STEP=15*60000;
+/* {ok, why: '' | 'cap' | 'hol' | 'day' | 'hours', until: next time a call is allowed} */
+function callState(l){
+  var now=Date.now(), m=Math.floor(now/60000);
+  if(m!==CSmin){CS={};CSmin=m;}
+  var k=l.id+'|'+l.log.length+'|'+l.st+'|'+l.tz+'|'+(l.tzSet?1:0);
+  if(CS[k])return CS[k];
+  var cap=capUntil(l), why=cap>now?'cap':closedWhy(now,l), until=0;
+  if(why){
+    var t=Math.max(cap,Math.ceil(now/STEP)*STEP);
+    for(var i=0;i<8*24*4;i++,t+=STEP)if(!closedWhy(t,l)){until=t;break;}
+  }
+  return (CS[k]={ok:!why,why:why,until:until});
+}
+function loc(){return S.lang==='ar'?'ar-EG-u-nu-latn':'en-US';}
+function ago(ts){
+  var diff=ts-Date.now(), a=Math.abs(diff), rtf=new Intl.RelativeTimeFormat(loc(),{numeric:'auto'}), u,v;
+  if(a<HOUR){u='minute';v=Math.round(diff/60000);} else if(a<DAY){u='hour';v=Math.round(diff/HOUR);} else {u='day';v=Math.round(diff/DAY);}
+  if(v===0&&u==='minute')v=-1;
+  return rtf.format(v,u);
+}
+function fmtDT(ts){return new Intl.DateTimeFormat(loc(),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(ts));}
+function fmtD(ts){return new Intl.DateTimeFormat(loc(),{year:'numeric',month:'short',day:'numeric'}).format(new Date(ts));}
+function toInputVal(ts){if(!ts)return '';var d=new Date(ts),p=function(n){return String(n).padStart(2,'0');};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+
+/* ---------- model helpers ---------- */
+function byId(id){for(var i=0;i<S.leads.length;i++)if(S.leads[i].id===id)return S.leads[i];return null;}
+function closed(l){return CLOSED.indexOf(l.status)>-1;}
+/* Do-not-call list: kept by phone number, so a request outlives the lead and blocks re-imports. */
+function phoneKey(p){return telHref(p).slice(4);}
+function dncOf(p){var k=phoneKey(p);return k?S.dnc[k]||null:null;}
+function canDial(l){return l.status!=='dnc'&&!dncOf(l.phone)&&callState(l).ok;}
+function phoneIndex(){var m={};S.leads.forEach(function(l){var k=phoneKey(l.phone);if(k&&!m[k])m[k]=l;});return m;}
+function isDue(l){if(closed(l)||dncOf(l.phone))return false; var n=Date.now(); return l.status==='new'?(l.next==null||l.next<=n):(l.next!=null&&l.next<=n);}
+function autoNext(out){var n=Date.now(); if(out==='vm')return n+2*DAY; if(out==='na'||out==='cb'||out==='int')return n+DAY; return null;}
+function logCall(id,out,note){
+  var l=byId(id); if(!l)return;
+  var k=phoneKey(l.phone), dn=out==='dnc'&&k&&!S.dnc[k]?k:'';
+  UI.undo={id:id,status:l.status,next:l.next,len:l.log.length,dnc:dn};
+  l.log.push({t:Date.now(),out:out,note:note||''}); l.status=out; l.next=autoNext(out);
+  if(dn)S.dnc[dn]={t:Date.now(),name:l.name,ex:l.example?1:0};
+  persist(); toast(T('logged')+': '+oLabel(out),true);
+}
+function undoLast(){
+  var u=UI.undo; if(!u)return; var l=byId(u.id); if(!l)return;
+  l.log.length=u.len; l.status=u.status; l.next=u.next; if(u.dnc)delete S.dnc[u.dnc]; UI.undo=null; persist(); hideToast(); render(); if(UI.openId)renderSheet();
+}
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg,withUndo){
+  var h=document.getElementById('toastHost');
+  h.innerHTML='<div class="toast"><div><span>'+esc(msg)+'</span>'+(withUndo?'<button type="button" data-act="undo">'+esc(T('undo'))+'</button>':'')+'</div></div>';
+  clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,5000);
+}
+function hideToast(){document.getElementById('toastHost').innerHTML='';}
+
+/* ---------- views ---------- */
+function outButtons(id){
+  return '<div class="outs">'+OUTS.map(function(o){return '<button type="button" class="btn o-'+o+'" data-act="log" data-id="'+id+'" data-out="'+o+'">'+esc(oLabel(o))+'</button>';}).join('')+'</div>';
+}
+function windowPill(l){
+  var cs=callState(l), msg=cs.ok?T('canCall'):cs.why==='cap'?T('capHit')(ruleFor(l).cap):cs.why==='hol'?T('holiday'):T('closedNow');
+  if(!cs.ok&&cs.until)msg+=' · '+T('opens')+' '+ago(cs.until);
+  return '<span class="pill win '+(cs.ok?'ok':'wait')+'"><span class="mono" style="font-size:12.5px">'+esc(localClock(Date.now(),l.tz))+' '+esc(l.tz)+(l.st?' · '+esc(l.st):'')+'</span> '+esc(msg)+'</span>';
+}
+function phoneHTML(l){
+  return canDial(l)?'<a class="tel" '+callAttrs(l.phone)+'>'+esc(l.phone)+'</a>':esc(l.phone);
+}
+function lastLine(l){
+  if(!l.log.length)return esc(T('never'));
+  var e=l.log[l.log.length-1];
+  return esc(l.log.length+' '+(l.log.length===1?T('attempt'):T('attempts')))+' · '+esc(T('last'))+': '+esc(sLabel(e.out))+' '+esc(ago(e.t));
+}
+function cardHTML(l){
+  return '<article class="card">'+
+   '<div class="row1"><span class="lname">'+esc(l.name)+'</span><span class="mono">'+phoneHTML(l)+' <button type="button" class="btn sm" data-act="copy-phone" data-id="'+l.id+'">'+esc(T('copy'))+'</button></span></div>'+
+   '<div class="prop"><bdi>'+esc(l.address)+'</bdi></div>'+
+   '<div class="meta">'+windowPill(l)+(l.st?'':'<span class="pill wait">'+esc(T('noStateShort'))+'</span>')+'<span>'+lastLine(l)+'</span></div>'+
+   (l.notes?'<div class="meta" style="margin-top:6px">'+esc(l.notes)+'</div>':'')+
+   outButtons(l.id)+
+   '<div class="outs" style="margin-top:8px"><button type="button" class="btn sm" data-act="open" data-id="'+l.id+'">'+esc(T('open'))+'</button></div>'+
+  '</article>';
+}
+function exampleBanner(){
+  if(!S.leads.some(function(l){return l.example;}))return '';
+  return '<div class="banner"><span>'+esc(T('examples'))+'</span><button type="button" class="btn sm" data-act="clear-ex">'+esc(T('clearEx'))+'</button></div>';
+}
+function dueList(){
+  var due=S.leads.filter(isDue);
+  due.sort(function(a,b){var ca=callState(a).ok?0:1, cb=callState(b).ok?0:1; if(ca!==cb)return ca-cb; return (a.next||0)-(b.next||0);});
+  return due;
+}
+function viewToday(){
+  var due=dueList();
+  var later=S.leads.filter(function(l){return !closed(l)&&!isDue(l);}).sort(function(a,b){return (a.next||0)-(b.next||0);});
+  var h=exampleBanner()+shiftCard();
+  h+='<div class="head"><div><h2>'+esc(T('dueNow'))+' <span class="mono" style="font-size:16px;color:var(--muted)">'+due.length+'</span></h2><p class="sub">'+esc(T('dueSub'))+'</p></div></div>';
+  if(!due.length)h+='<div class="empty">'+esc(T('nothingDue'))+'</div>';
+  else h+='<div class="grid2">'+due.map(cardHTML).join('')+'</div>';
+  if(later.length){
+    h+='<h3 style="margin-top:26px">'+esc(T('later'))+'</h3><div class="card later">'+later.map(function(l){
+      return '<button type="button" data-act="open" data-id="'+l.id+'"><span><b>'+esc(l.name)+'</b> <span class="prop"><bdi>'+esc(l.address)+'</bdi></span></span><span class="pill">'+esc(l.next?fmtDT(l.next):'')+'</span></button>';
+    }).join('')+'</div>';
+  }
+  return h;
+}
+
+function matchFilter(l){
+  var f=UI.filter;
+  if(f==='due')return isDue(l);
+  if(f==='new')return l.status==='new';
+  if(f==='open')return l.status!=='new'&&!closed(l);
+  if(f==='closed')return closed(l);
+  return true;
+}
+function matchQuery(l){
+  var q=UI.q.trim().toLowerCase(); if(!q)return true;
+  return (l.name+' '+l.phone+' '+l.address).toLowerCase().indexOf(q)>-1;
+}
+function leadRows(){
+  var rows=S.leads.filter(function(l){return matchFilter(l)&&matchQuery(l);});
+  if(!rows.length)return '<div class="empty">'+esc(T('noLeads'))+'</div>';
+  return '<div class="stack">'+rows.map(function(l){
+    var cls=l.status==='dnc'?'bad':(l.status==='int'||l.status==='won')?'ok':'';
+    return '<button type="button" class="lrow" data-act="open" data-id="'+l.id+'"><span><b>'+esc(l.name)+'</b><br><span class="prop"><bdi>'+esc(l.address)+'</bdi></span></span>'+
+      '<span class="r"><span class="pill '+cls+'">'+esc(sLabel(l.status))+'</span><span class="mono" style="color:var(--muted)">'+esc(l.phone)+'</span></span></button>';
+  }).join('')+'</div>';
+}
+function tzOptions(sel,auto){return (auto?'<option value="">'+esc(auto)+'</option>':'')+Object.keys(TZ).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+k+'</option>';}).join('');}
+function stOptions(sel,blank){return '<option value="">'+esc(blank)+'</option>'+Object.keys(STATES).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+k+' · '+esc(STATES[k][0])+'</option>';}).join('');}
+function viewLeads(){
+  var h=exampleBanner();
+  h+='<div class="head"><div><h2>'+esc(T('tLeads'))+' <span class="mono" style="font-size:16px;color:var(--muted)">'+S.leads.length+'</span></h2></div>'+
+     '<div class="tools" style="margin:0"><button type="button" class="btn primary" data-act="toggle-add">'+esc(T('addLead'))+'</button><button type="button" class="btn" data-act="toggle-paste">'+esc(T('pasteMany'))+'</button>'+
+     '</div></div>';
+  if(UI.showAdd){
+    h+='<form class="card" id="addForm" style="margin-bottom:14px"><div class="fields two">'+
+      '<div><label for="a-name">'+esc(T('name'))+'</label><input type="text" id="a-name" autocomplete="off"></div>'+
+      '<div><label for="a-phone">'+esc(T('phone'))+'</label><input type="text" id="a-phone" inputmode="tel" autocomplete="off" dir="ltr"></div>'+
+      '<div><label for="a-addr">'+esc(T('prop'))+'</label><input type="text" id="a-addr" autocomplete="off" dir="auto"></div>'+
+      '<div><label for="a-st">'+esc(T('st'))+'</label><select id="a-st">'+stOptions('',T('stFromAddr'))+'</select></div>'+
+      '<div><label for="a-tz">'+esc(T('tz'))+'</label><select id="a-tz">'+tzOptions('',T('tzAuto'))+'</select></div></div>'+
+      '<p class="tip" id="addMsg" style="margin-top:8px"></p>'+
+      '<div class="outs"><button type="submit" class="btn primary">'+esc(T('add'))+'</button><button type="button" class="btn" data-act="toggle-add">'+esc(T('cancel'))+'</button></div></form>';
+  }
+  if(UI.showPaste){
+    h+='<div class="card" style="margin-bottom:14px"><label for="p-text">'+esc(T('pasteHelp'))+'</label><textarea id="p-text" dir="ltr" placeholder="Jane Roe, (555) 010-0199, 14 Oak St, Austin TX"></textarea>'+
+      '<p class="tip" id="pasteMsg" style="margin-top:8px"></p><div class="outs"><button type="button" class="btn primary" data-act="paste-add">'+esc(T('add'))+'</button><button type="button" class="btn" data-act="toggle-paste">'+esc(T('cancel'))+'</button></div></div>';
+  }
+  h+='<div class="tools"><input type="search" id="q" value="'+esc(UI.q)+'" placeholder="'+esc(T('search'))+'" aria-label="'+esc(T('search'))+'"></div>';
+  h+='<div class="chips">'+[['all','fAll'],['due','fDue'],['new','fNew'],['open','fOpen'],['closed','fClosed']].map(function(f){return '<button type="button" class="chip" data-act="filter" data-f="'+f[0]+'" aria-pressed="'+(UI.filter===f[0])+'">'+esc(T(f[1]))+'</button>';}).join('')+'</div>';
+  h+='<div id="list">'+leadRows()+'</div>';
+  return h+dataCard();
+}
+/* Leads live only in this browser, so the backup reminder turns into a warning after a week. */
+function dataCard(){
+  var b=S.lastBackup, n=Object.keys(S.dnc).length, r=UI.restore;
+  var stale=S.leads.some(function(l){return !l.example;})&&(!b||Date.now()-b>7*DAY);
+  return '<div class="card" style="margin-top:24px"><h3 style="margin:0 0 8px">'+esc(T('dataTitle'))+'</h3>'+
+   '<p class="'+(stale?'note':'tip')+'" style="margin:0 0 8px">'+esc(b?T('lastBackup')(ago(b)):T('neverBackup'))+'</p>'+
+   '<p class="tip" style="margin:0 0 8px">'+esc(T('backupTip'))+'</p>'+
+   (n?'<p class="tip" style="margin:0 0 8px">'+esc(T('dncCount')(n))+'</p>':'')+
+   (r?'<div class="banner" style="margin:8px 0"><span>'+esc(T('restoreAsk')(r.leads.length,Object.keys(r.dnc).length,r.at?fmtD(r.at):'?'))+'</span><span class="outs" style="margin:0"><button type="button" class="btn sm primary" data-act="restore-go">'+esc(T('merge'))+'</button><button type="button" class="btn sm" data-act="restore-no">'+esc(T('cancel'))+'</button></span></div>':'')+
+   '<div class="outs"><button type="button" class="btn primary" data-act="backup">'+esc(T('backup'))+'</button><button type="button" class="btn" data-act="restore-pick">'+esc(T('restore'))+'</button>'+
+   '<button type="button" class="btn" data-act="exp-leads">'+esc(T('exportLeads'))+'</button><button type="button" class="btn" data-act="exp-log">'+esc(T('exportLog'))+'</button>'+
+   '<input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>';
+}
+
+function fill(tpl,lead){
+  var st=S.settings, first=lead?lead.name.split(' ')[0]:'[Name]';
+  var street=lead?lead.address.split(',')[0]:'[Street]';
+  return tpl.replace(/\{name\}/g,first).replace(/\{street\}/g,street).replace(/\{me\}/g,st.me||'[Your name]')
+    .replace(/\{company\}/g,st.company||'[Company]').replace(/\{phone\}/g,st.phone||'[Your number]')
+    .replace(/\{offer\}/g,st.offer||I18.en.offerDef);
+}
+var SCRIPT_TEXTS=[];
+function scriptBlock(title,tip,text,idx){
+  return '<div class="card"><div class="row1"><h3 style="margin:0">'+esc(title)+'</h3><button type="button" class="btn sm" data-act="copy-script" data-i="'+idx+'">'+esc(T('copy'))+'</button></div>'+
+   '<div class="script">'+esc(text)+'</div><p class="tip">'+esc(tip)+'</p></div>';
+}
+function scriptBody(){
+  var lead=UI.scriptLead?byId(UI.scriptLead):null; SCRIPT_TEXTS=[]; var L=S.lang, h='';
+  h+='<h3 style="margin-top:6px">'+esc(T('vmTitle'))+'</h3><div class="grid2">';
+  VM.forEach(function(v){var t=fill(v.s,lead); SCRIPT_TEXTS.push(t); h+=scriptBlock(v.t[L],v.tip[L],t,SCRIPT_TEXTS.length-1);});
+  h+='</div><h3 style="margin-top:24px">'+esc(T('openTitle'))+'</h3>';
+  var ot=fill(OPEN.s,lead); SCRIPT_TEXTS.push(ot); h+=scriptBlock(OPEN.t[L],OPEN.tip[L],ot,SCRIPT_TEXTS.length-1);
+  h+='<h3 style="margin-top:24px">'+esc(T('qTitle'))+'</h3><div class="grid2">';
+  QUAL.forEach(function(q){var t=fill(q.s,lead);SCRIPT_TEXTS.push(t);h+=scriptBlock(q.t[L],q.tip[L],t,SCRIPT_TEXTS.length-1);});
+  h+='</div>';
+  h+='<h3 style="margin-top:24px">'+esc(T('objTitle'))+'</h3><div class="grid2">';
+  OBJ.forEach(function(o){var t=fill(o.s,lead); SCRIPT_TEXTS.push(t); h+=scriptBlock(o.q,o.tip[L],t,SCRIPT_TEXTS.length-1);});
+  h+='</div>';
+  return h;
+}
+function viewScripts(){
+  var st=S.settings;
+  var opts='<option value="">'+esc(T('noLead'))+'</option>'+S.leads.filter(function(l){return !closed(l);}).map(function(l){return '<option value="'+l.id+'"'+(UI.scriptLead===l.id?' selected':'')+'>'+esc(l.name)+'</option>';}).join('');
+  var h='<div class="head"><div><h2>'+esc(T('tScripts'))+'</h2><p class="sub">'+esc(T('setup'))+'</p></div></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="fields two">'+
+   '<div><label for="s-me">'+esc(T('sName'))+'</label><input type="text" id="s-me" data-set="me" value="'+esc(st.me)+'" autocomplete="off" dir="ltr"></div>'+
+   '<div><label for="s-co">'+esc(T('sCompany'))+'</label><input type="text" id="s-co" data-set="company" value="'+esc(st.company)+'" autocomplete="off" dir="ltr"></div>'+
+   '<div><label for="s-ph">'+esc(T('sPhone'))+'</label><input type="text" id="s-ph" data-set="phone" value="'+esc(st.phone)+'" inputmode="tel" autocomplete="off" dir="ltr"></div>'+
+   '<div><label for="s-of">'+esc(T('sOffer'))+'</label><input type="text" id="s-of" data-set="offer" value="'+esc(st.offer)+'" placeholder="'+esc(I18.en.offerDef)+'" autocomplete="off" dir="ltr"></div>'+
+   '<div><label for="s-dial">'+esc(T('sDial'))+'</label><select id="s-dial" data-set="dialer">'+DIALERS.map(function(k){return '<option value="'+k+'"'+(dialer()===k?' selected':'')+'>'+esc(T('dial_'+k))+'</option>';}).join('')+'</select><p class="tip" style="margin-top:4px">'+esc(T('dialTip'))+'</p></div>'+
+   '<div><label for="s-lead">'+esc(T('pickLead'))+'</label><select id="s-lead">'+opts+'</select></div></div></div>';
+  h+='<div id="scriptBody">'+scriptBody()+'</div>';
+  h+='<div class="note" style="margin-top:24px"><b>'+esc(T('rules'))+'</b><ul style="margin:6px 0 0;padding-inline-start:20px"><li>'+esc(T('rule1'))+'</li><li>'+esc(T('rule2'))+'</li><li>'+esc(T('rule3'))+'</li></ul>'+
+    '<details style="margin-top:10px"><summary>'+esc(T('rulesTitle'))+'</summary><ul class="srules">'+Object.keys(RULES).sort().map(function(k){
+      return '<li><b>'+k+'</b> '+esc(STATES[k][0])+': <span class="mono" style="font-size:13px">'+esc(ruleText(RULES[k]))+'</span></li>';
+    }).join('')+'</ul><p class="tip" style="margin-top:6px">'+esc(T('rulesAll')+' '+T('rHolNote')+' '+T('rulesNote'))+'</p></details></div>';
+  return h;
+}
+
+function allCalls(){
+  var out=[]; S.leads.forEach(function(l){l.log.forEach(function(e){out.push({t:e.t,out:e.out,h:localHour(e.t,l.tz)});});}); return out;
+}
+function isConv(o){return o!=='vm'&&o!=='na';}
+
+/* ---------- shift ---------- */
+/* A shift is a run of calls with no break of 6 hours or more, so a night shift that crosses midnight stays one shift. */
+var SHIFT_GAP=6*HOUR, GOALS={dials:60,convs:12,won:2};
+function lastShift(){
+  var C=[]; S.leads.forEach(function(l){l.log.forEach(function(e){C.push({t:e.t,out:e.out,l:l});});});
+  if(!C.length)return {calls:[],live:false};
+  C.sort(function(a,b){return a.t-b.t;});
+  var i=C.length-1; while(i>0&&C[i].t-C[i-1].t<SHIFT_GAP)i--;
+  return {calls:C.slice(i),live:Date.now()-C[C.length-1].t<SHIFT_GAP};
+}
+function shiftCounts(calls){
+  var c={dials:calls.length,convs:0,vm:0,na:0,cb:0,int:0,won:0,ni:0,dnc:0};
+  calls.forEach(function(x){c[x.out]++;if(isConv(x.out))c.convs++;});
+  return c;
+}
+function goal(k){var g=S.settings.goals;return g&&g[k]>0?g[k]:GOALS[k];}
+var METERS=[['dials','calls'],['convs','convs'],['won','appts']];
+function meters(c){
+  return '<div class="meters">'+METERS.map(function(m){
+    var n=c[m[0]], g=goal(m[0]);
+    return '<div class="meter'+(n>=g?' done':'')+'"><div class="mtop"><span>'+esc(T(m[1]))+'</span><b>'+n+' / '+g+'</b></div><div class="dbar"><i style="width:'+Math.min(100,Math.round(n/g*100))+'%"></i></div></div>';
+  }).join('')+'</div>';
+}
+function shiftCard(more){
+  var s=lastShift(), live=s.live;
+  return '<div class="card" style="margin-bottom:16px"><div class="row1" style="margin-bottom:10px"><h3 style="margin:0">'+esc(T('thisShift'))+'</h3><span class="tip">'+esc(live?T('since')+' '+fmtT(s.calls[0].t):T('noShift'))+'</span></div>'+
+   meters(shiftCounts(live?s.calls:[]))+(more||'')+'</div>';
+}
+function fmtT(ts){return new Intl.DateTimeFormat(loc(),{hour:'numeric',minute:'2-digit'}).format(new Date(ts));}
+function durText(ms){var m=Math.round(ms/60000);return Math.floor(m/60)+T('hShort')+' '+(m%60)+T('mShort');}
+/* Plain text for the manager: totals against targets, then each lead whose last call this shift was interested or qualified. */
+function shiftReport(){
+  var s=lastShift(); if(!s.calls.length)return '';
+  var c=shiftCounts(s.calls), a=s.calls[0].t, b=s.calls[s.calls.length-1].t, seen={}, hot=[];
+  for(var i=s.calls.length-1;i>=0;i--){var x=s.calls[i]; if(seen[x.l.id])continue; seen[x.l.id]=1; if(x.out==='won'||x.out==='int')hot.push(x);}
+  var lines=[T('repTitle')+(S.settings.me?' · '+S.settings.me:''),
+    T('repShift')+': '+fmtDT(a)+' – '+fmtT(b)+' ('+durText(b-a)+')',
+    T('calls')+': '+c.dials+' / '+goal('dials'),
+    T('convs')+': '+c.convs+' / '+goal('convs')+' · '+T('rate')+' '+(c.dials?Math.round(c.convs/c.dials*100):0)+'%',
+    T('appts')+': '+c.won+' / '+goal('won'),
+    ['int','cb','ni','dnc'].map(function(o){return T(o+'S')+': '+c[o];}).join(' · '),
+    ['vm','na'].map(function(o){return T(o+'S')+': '+c[o];}).join(' · ')];
+  if(hot.length){
+    lines.push('',T('repHot')+':');
+    hot.forEach(function(x){var l=x.l,q=Q(l);lines.push('- '+l.name+', '+l.phone+(l.st?', '+l.st:'')+' · '+T(x.out+'S')+(q.ask?' · '+q.ask:'')+(q.time?' · '+optLabel(TIMEO,q.time,S.lang):''));});
+  }
+  lines.push('',T('repDue')+': '+dueList().length);
+  return lines.join('\n');
+}
+/* ---------- training ---------- */
+function TR(){if(!S.train)S.train={o:{},d:{}};return S.train;}
+function todayKey(){return toInputVal(Date.now()).slice(0,10);}
+function pickDrill(prev){
+  var tr=TR(), w=OBJ.map(function(o,i){var s=tr.o[o.q]||{g:0,a:0};return i===prev&&OBJ.length>1?0:(s.a+1)/(s.g+1);});
+  var sum=w.reduce(function(a,b){return a+b;},0), r=Math.random()*sum;
+  for(var i=0;i<w.length;i++){r-=w[i];if(r<=0&&w[i]>0)return i;}
+  return 0;
+}
+function weakest(){
+  var tr=TR(), best=null, bs=0;
+  OBJ.forEach(function(o){var s=tr.o[o.q];if(s&&s.a>s.g&&s.a-s.g>bs){bs=s.a-s.g;best=o.q;}});
+  return best;
+}
+function drillHTML(){
+  var d=UI.drill, n=TR().d[todayKey()]||0, wk=weakest(), L=S.lang;
+  var h='<div class="row1"><h3 style="margin:0">'+esc(T('drillTitle'))+'</h3><span class="tip">'+esc(T('dToday')(n))+'</span></div>'+
+    '<p class="tip" style="margin-top:4px">'+esc(T('drillSub'))+'</p>';
+  if(d.phase==='idle'||d.i<0){
+    h+='<p style="margin:14px 0 4px">'+esc(T('dReady'))+'</p><div class="outs"><button type="button" class="btn primary" data-act="drill-start">'+esc(T('dStart'))+'</button></div>';
+  }else{
+    var o=OBJ[d.i];
+    h+='<div class="drillq" dir="ltr">'+esc(o.q)+'</div>';
+    if(d.phase==='run'){
+      h+='<div class="dbar"><i id="dbar" style="width:100%"></i></div><p class="tip"><span class="mono" id="dsec">'+DRILL_SECS+'</span> '+esc(T('dSec'))+'</p>'+
+        '<div class="outs"><button type="button" class="btn primary" data-act="drill-show">'+esc(T('dShow'))+'</button></div>';
+    }else{
+      h+='<div class="script">'+esc(fill(o.s,null))+'</div><p class="tip">'+esc(o.tip[L])+'</p>'+
+        '<div class="outs"><button type="button" class="btn o-int" data-act="drill-grade" data-g="g">'+esc(T('dGood'))+'</button><button type="button" class="btn o-cb" data-act="drill-grade" data-g="a">'+esc(T('dAgain'))+'</button></div>';
+    }
+  }
+  if(wk)h+='<p class="tip" style="margin-top:12px">'+esc(T('dWeak'))+' <span dir="ltr">'+esc(wk)+'</span></p>';
+  return h;
+}
+function drawDrill(){var c=document.getElementById('drill');if(c)c.innerHTML=drillHTML();}
+function startDrill(){
+  var d=UI.drill;d.i=pickDrill(d.i);d.phase='run';d.t0=Date.now();drawDrill();
+  clearInterval(drillTimer);
+  drillTimer=setInterval(function(){
+    if(UI.tab!=='train'||d.phase!=='run'){clearInterval(drillTimer);return;}
+    var left=Math.max(0,DRILL_SECS-(Date.now()-d.t0)/1000), bar=document.getElementById('dbar'), sec=document.getElementById('dsec');
+    if(bar)bar.style.width=(left/DRILL_SECS*100)+'%';
+    if(sec)sec.textContent=Math.ceil(left);
+    if(left<=0){d.phase='shown';clearInterval(drillTimer);drawDrill();}
+  },200);
+}
+function gradeDrill(g){
+  var tr=TR(), q=OBJ[UI.drill.i].q, s=tr.o[q]||(tr.o[q]={g:0,a:0}), k=todayKey();
+  s[g==='g'?'g':'a']++;tr.d[k]=(tr.d[k]||0)+1;persist();startDrill();
+}
+function viewTrain(){
+  var L=S.lang;
+  var h='<div class="head"><div><h2>'+esc(T('tTrain'))+'</h2><p class="sub">'+esc(T('trainSub'))+'</p></div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><h3>'+esc(T('flowTitle'))+'</h3><ol class="flow">'+FLOW.map(function(f){
+    return '<li><b>'+esc(f.t[L])+'</b><span>'+esc(f.d[L])+'</span></li>';}).join('')+'</ol></div>';
+  h+='<div class="card" id="drill">'+drillHTML()+'</div>';
+  h+='<h3 style="margin-top:24px">'+esc(T('glossTitle'))+'</h3><p class="tip" style="margin-bottom:10px">'+esc(T('glossSub'))+'</p>'+
+    '<div class="card"><dl class="gloss">'+GLOSS.map(function(g){
+      return '<div><dt dir="ltr">'+esc(g.t)+'</dt><dd><span class="ln" dir="ltr">'+esc(g.en)+'</span><span class="ln" dir="rtl" lang="ar">'+esc(g.ar)+'</span></dd></div>';
+    }).join('')+'</dl></div>';
+  return h;
+}
+
+function viewStats(){
+  var C=allCalls(), n=C.length, conv=C.filter(function(c){return isConv(c.out);}).length;
+  var interested=C.filter(function(c){return c.out==='int'||c.out==='won';}).length;
+  var appts=C.filter(function(c){return c.out==='won';}).length;
+  var rate=n?Math.round(conv/n*100):0;
+  var h='';
+  if(S.leads.some(function(l){return l.example;}))h+='<div class="banner"><span>'+esc(T('exampleStats'))+'</span><button type="button" class="btn sm" data-act="clear-ex">'+esc(T('clearEx'))+'</button></div>';
+  h+='<div class="head"><div><h2>'+esc(T('tStats'))+'</h2></div></div>';
+  var rep=shiftReport();
+  h+=shiftCard('<details style="margin-top:12px"'+(UI.goalsOpen?' open':'')+'><summary>'+esc(T('goalsTitle'))+'</summary><div class="fields" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">'+METERS.map(function(m){
+      return '<div style="min-width:0"><label for="g-'+m[0]+'">'+esc(T(m[1]))+'</label><input type="number" id="g-'+m[0]+'" data-goal="'+m[0]+'" value="'+goal(m[0])+'" min="1" max="999" inputmode="numeric"></div>';
+    }).join('')+'</div><p class="tip" style="margin-top:6px">'+esc(T('goalsTip'))+'</p></details>'+
+    '<h3 style="margin:18px 0 0">'+esc(rep&&!lastShift().live?T('repLast'):T('repTitle'))+'</h3>'+
+    (rep?'<pre class="report" dir="auto">'+esc(rep)+'</pre><div class="outs"><button type="button" class="btn primary" data-act="copy-report">'+esc(T('copyRep'))+'</button>'+
+      '<a class="btn" href="https://wa.me/?text='+encodeURIComponent(rep)+'" target="_blank" rel="noopener">'+esc(T('waRep'))+'</a></div>'
+    :'<p class="tip" style="margin-top:6px">'+esc(T('noRep'))+'</p>'));
+  h+='<div class="kpis">'+[[n,'calls'],[conv,'convs'],[rate+'%','rate'],[interested,'interested'],[appts,'appts']].map(function(k){return '<div class="kpi"><b>'+k[0]+'</b><span>'+esc(T(k[1]))+'</span></div>';}).join('')+'</div>';
+  /* by hour */
+  var hours=[]; for(var x=8;x<=20;x++)hours.push(x);
+  var hb=hours.map(function(hh){var cs=C.filter(function(c){return c.h===hh;}); var cv=cs.filter(function(c){return isConv(c.out);}).length; return {h:hh,n:cs.length,r:cs.length?Math.round(cv/cs.length*100):0};});
+  var best=null; hb.forEach(function(b){if(b.n>=3&&(!best||b.r>best.r||(b.r===best.r&&b.n>best.n)))best=b;});
+  h+='<div class="card" style="margin-bottom:12px"><h3>'+esc(T('byHour'))+'</h3><p class="tip" style="margin-bottom:10px">'+esc(T('byHourSub'))+'</p>'+
+    '<div class="chart" role="img" aria-label="'+esc(T('byHour'))+'">'+hb.map(function(b){
+      return '<div class="col"><span class="v">'+(b.n?b.r+'%':'')+'</span><div class="b'+(b.n?'':' none')+'" style="height:'+(b.n?Math.max(3,b.r*0.95):2)+'px"></div></div>';
+    }).join('')+'</div><div class="axis">'+hb.map(function(b){return '<span>'+b.h+'<small>'+(b.n?'n='+b.n:'')+'</small></span>';}).join('')+'</div>'+
+    '<p style="margin:12px 0 0">'+(best?esc(I18[S.lang].bestHour(best.h,best.r,best.n)):esc(T('noBest')))+'</p></div>';
+  /* per day */
+  var days=[]; for(var d=6;d>=0;d--){var dt=new Date(); dt.setHours(0,0,0,0); dt=new Date(dt.getTime()-d*DAY); days.push(dt);}
+  var perDay=days.map(function(dt){var s=dt.getTime(),e=s+DAY; var cs=C.filter(function(c){return c.t>=s&&c.t<e;}); return {d:dt,n:cs.length,c:cs.filter(function(c){return isConv(c.out);}).length};});
+  var mx=Math.max(1,Math.max.apply(null,perDay.map(function(p){return p.n;})));
+  h+='<div class="card" style="margin-bottom:12px"><h3>'+esc(T('perDay'))+'</h3><p class="tip" style="margin-bottom:10px">'+esc(T('perDaySub'))+'</p>'+
+    '<div class="chart" role="img" aria-label="'+esc(T('perDay'))+'">'+perDay.map(function(p){
+      var H=p.n?Math.max(6,p.n/mx*110):0;
+      return '<div class="col"><span class="v">'+(p.n||'')+'</span>'+(p.n?'<div class="b stack2" style="height:'+H+'px"><i style="height:'+(p.c/p.n*100)+'%"></i></div>':'<div class="b none"></div>')+'</div>';
+    }).join('')+'</div><div class="axis">'+perDay.map(function(p){return '<span>'+esc(new Intl.DateTimeFormat(loc(),{weekday:'short'}).format(p.d))+'</span>';}).join('')+'</div></div>';
+  /* outcomes */
+  var counts=OUTS.map(function(o){return {o:o,n:C.filter(function(c){return c.out===o;}).length};});
+  var cm=Math.max(1,Math.max.apply(null,counts.map(function(c){return c.n;})));
+  h+='<div class="card"><h3>'+esc(T('outcomes'))+'</h3><div class="bars">'+counts.map(function(c){
+    return '<div class="l"><span>'+esc(oLabel(c.o))+'</span><span class="track"><i style="width:'+(c.n/cm*100)+'%"></i></span><span class="num">'+c.n+'</span></div>';
+  }).join('')+'</div></div>';
+  return h;
+}
+
+/* ---------- sheet ---------- */
+function renderSheet(){
+  var host=document.getElementById('sheetHost'), l=UI.openId?byId(UI.openId):null;
+  if(!l){host.innerHTML='';return;}
+  var dnc=l.status==='dnc'||!!dncOf(l.phone);
+  var hist=l.log.length?'<ul class="hist">'+l.log.slice().reverse().map(function(e){
+    return '<li><span class="t">'+esc(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(e.t)))+'</span><span><b>'+esc(oLabel(e.out))+'</b>'+(e.note?' · '+esc(e.note):'')+'</span></li>';
+  }).join('')+'</ul>':'<p class="tip">'+esc(T('noHistory'))+'</p>';
+  host.innerHTML='<div class="sheetbg" data-act="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(l.name)+'">'+
+   '<div class="top"><div><h2>'+esc(l.name)+'</h2><div class="meta" style="margin-top:6px"><span class="pill">'+esc(sLabel(l.status))+'</span>'+windowPill(l)+'</div></div><div class="outs" style="margin:0;flex-wrap:nowrap">'+(dnc||!callState(l).ok?'':'<a class="btn primary" '+callAttrs(l.phone)+'>'+esc(T('call'))+'</a>')+'<button type="button" class="btn" data-act="close-sheet">'+esc(T('close'))+'</button></div></div>'+
+   (dnc?'<div class="note" style="margin-bottom:12px">'+esc(T('dncLocked'))+' <button type="button" class="btn sm" data-act="reopen" data-id="'+l.id+'">'+esc(UI.confirmReopen?T('reopenSure'):T('reopen'))+'</button></div>':'')+
+   '<div class="fields two">'+
+   '<div><label for="e-name">'+esc(T('name'))+'</label><input type="text" id="e-name" data-f="name" value="'+esc(l.name)+'"></div>'+
+   '<div><label for="e-phone">'+esc(T('phone'))+'</label><input type="text" id="e-phone" data-f="phone" value="'+esc(l.phone)+'" dir="ltr"></div>'+
+   '<div><label for="e-addr">'+esc(T('prop'))+'</label><input type="text" id="e-addr" data-f="address" dir="auto" value="'+esc(l.address)+'"></div>'+
+   '<div><label for="e-st">'+esc(T('st'))+'</label><select id="e-st" data-f="st">'+stOptions(l.st,T('stAny'))+'</select></div>'+
+   '<div><label for="e-tz">'+esc(T('tz'))+'</label><select id="e-tz" data-f="tz">'+(l.st?tzOptions(l.tzSet?l.tz:'',T('tzAuto')):tzOptions(l.tz))+'</select></div>'+
+   '<div><label for="e-next">'+esc(T('next'))+'</label><input type="datetime-local" id="e-next" data-f="next" value="'+toInputVal(l.next)+'"></div></div>'+
+   '<p class="tip" style="margin-top:6px">'+esc(T('stTip'))+(l.st&&STATES[l.st][2]&&!l.tzSet?' '+esc(T('splitTz')):'')+'</p>'+
+   '<div style="margin-top:10px"><label for="e-notes">'+esc(T('notes'))+'</label><textarea id="e-notes" data-f="notes">'+esc(l.notes)+'</textarea></div>'+qualBlock(l)+
+   (dnc?'':'<div style="margin-top:14px"><label for="e-cn">'+esc(T('callNote'))+'</label><input type="text" id="e-cn" autocomplete="off">'+outButtonsSheet(l.id)+'</div>')+
+   '<h3 style="margin-top:20px">'+esc(T('history'))+'</h3>'+hist+
+   '<div class="outs" style="margin-top:18px"><button type="button" class="btn" data-act="handoff" data-id="'+l.id+'">'+esc(T('handoff'))+'</button><button type="button" class="btn danger" data-act="del" data-id="'+l.id+'">'+esc(UI.confirmDel?T('delSure'):T('del'))+'</button></div>'+
+  '</div></div>';
+}
+var COND=[['',{en:'Not asked yet',ar:'لسه ماسألتش'}],['ready',{en:'Move-in ready',ar:'جاهز للسكن'}],['light',{en:'Needs light repairs',ar:'يحتاج إصلاحات خفيفة'}],['heavy',{en:'Needs heavy repairs',ar:'يحتاج إصلاحات كبيرة'}]];
+var TIMEO=[['',{en:'Not asked yet',ar:'لسه ماسألتش'}],['asap',{en:'ASAP, under 30 days',ar:'بأسرع وقت، أقل من 30 يوم'}],['m13',{en:'1 to 3 months',ar:'من 1 لـ 3 شهور'}],['m36',{en:'3 to 6 months',ar:'من 3 لـ 6 شهور'}],['m6',{en:'6+ months',ar:'أكتر من 6 شهور'}]];
+function Q(l){if(!l.q)l.q={motiv:'',cond:'',ask:'',time:''};return l.q;}
+function qCount(l){var q=Q(l);return ['motiv','cond','ask','time'].filter(function(k){return (q[k]||'').trim()!=='';}).length;}
+function optLabel(list,v,lang){for(var i=0;i<list.length;i++)if(list[i][0]===(v||''))return list[i][1][lang];return '';}
+function optList(list,sel){return list.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(sel||'')?' selected':'')+'>'+esc(o[1][S.lang])+'</option>';}).join('');}
+function handoffText(l){
+  var q=Q(l), e=l.log[l.log.length-1];
+  return ['Seller: '+l.name,'Phone: '+l.phone,'Property: '+(l.address||'-'),'Motivation: '+(q.motiv||'-'),
+    'Condition: '+(optLabel(COND,q.cond,'en')||'-'),'Asking price: '+(q.ask||'-'),'Timeline: '+(optLabel(TIMEO,q.time,'en')||'-'),
+    'Notes: '+(l.notes||'-'),'Calls: '+l.log.length+(e?' (last: '+new Date(e.t).toISOString().slice(0,10)+')':'')].join('\n');
+}
+function qualBlock(l){
+  var q=Q(l);
+  return '<div style="margin-top:16px"><div class="row1"><h3 style="margin:0">'+esc(T('qual'))+'</h3><span class="tip" id="qcount">'+qCount(l)+'/4 '+esc(T('answered'))+'</span></div><div class="fields two" style="margin-top:8px">'+
+   '<div><label for="q-m">'+esc(T('motiv'))+'</label><input type="text" id="q-m" data-q="motiv" value="'+esc(q.motiv)+'" placeholder="'+esc(T('motivPh'))+'"></div>'+
+   '<div><label for="q-c">'+esc(T('cond'))+'</label><select id="q-c" data-q="cond">'+optList(COND,q.cond)+'</select></div>'+
+   '<div><label for="q-a">'+esc(T('ask'))+'</label><input type="text" id="q-a" data-q="ask" value="'+esc(q.ask)+'" dir="ltr" placeholder="$"></div>'+
+   '<div><label for="q-t">'+esc(T('time'))+'</label><select id="q-t" data-q="time">'+optList(TIMEO,q.time)+'</select></div></div></div>';
+}
+function outButtonsSheet(id){
+  return '<div class="outs">'+OUTS.map(function(o){return '<button type="button" class="btn o-'+o+'" data-act="log-sheet" data-id="'+id+'" data-out="'+o+'">'+esc(oLabel(o))+'</button>';}).join('')+'</div>';
+}
+
+/* ---------- shell ---------- */
+function render(){
+  var d=document.documentElement; d.setAttribute('lang',S.lang); d.setAttribute('dir',S.lang==='ar'?'rtl':'ltr');
+  var due=dueList().length;
+  var tabs=[['today','tToday'],['leads','tLeads'],['scripts','tScripts'],['train','tTrain'],['stats','tStats']];
+  var h='<div class="bar"><div class="brand"><i></i>'+esc(T('app'))+'</div>'+
+   '<div class="lang" role="group" aria-label="Language"><button type="button" data-act="lang" data-l="ar" aria-pressed="'+(S.lang==='ar')+'">عربي</button><button type="button" data-act="lang" data-l="en" aria-pressed="'+(S.lang==='en')+'">EN</button></div></div>'+
+   '<div class="tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" data-act="tab" data-t="'+t[0]+'" aria-selected="'+(UI.tab===t[0])+'">'+esc(T(t[1]))+(t[0]==='today'&&due?' <span class="n">'+due+'</span>':'')+'</button>';}).join('')+'</div>';
+  var body=UI.tab==='today'?viewToday():UI.tab==='leads'?viewLeads():UI.tab==='scripts'?viewScripts():UI.tab==='train'?viewTrain():viewStats();
+  document.getElementById('app').innerHTML=h+'<main>'+body+'</main>';
+}
+
+/* ---------- export / copy ---------- */
+function csvCell(v){v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csv(rows){return '﻿'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');}
+function leadsCsv(){
+  var rows=[['name','phone','property','time_zone','status','attempts','last_call','next_call','notes','motivation','condition','asking_price','timeline']];
+  S.leads.forEach(function(l){var e=l.log[l.log.length-1]; rows.push([l.name,l.phone,l.address,l.tz,l.status,l.log.length,e?new Date(e.t).toISOString():'',l.next?new Date(l.next).toISOString():'',l.notes,Q(l).motiv,optLabel(COND,Q(l).cond,'en'),Q(l).ask,optLabel(TIMEO,Q(l).time,'en')]);});
+  return csv(rows);
+}
+function logCsv(){
+  var rows=[['time','name','phone','time_zone','outcome','note']];
+  S.leads.forEach(function(l){l.log.forEach(function(e){rows.push([new Date(e.t).toISOString(),l.name,l.phone,l.tz,e.out,e.note]);});});
+  var head=rows.shift(); rows.sort(function(a,b){return a[0]<b[0]?-1:1;}); rows.unshift(head); return csv(rows);
+}
+/* Downloads the file; where the browser refuses, the text goes to the clipboard instead. */
+function exportFile(name,text,done){
+  function ok(){toast(T('saved'));if(done)done();}
+  try{var u=URL.createObjectURL(new Blob([text],{type:/\.json$/.test(name)?'application/json':'text/csv'})),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);ok();return;}catch(e){}
+  copyText(text,function(c){if(c){toast(T('copiedCsv'));if(done)done();}});
+}
+
+/* ---------- backup / restore ---------- */
+function backupJson(){return JSON.stringify({app:'callback-desk',kind:'backup',v:1,at:Date.now(),data:S});}
+function str(v){return typeof v==='string'?v:'';}
+/* Restored data is untrusted: rebuild each lead from known fields (ids end up in HTML attributes). */
+function cleanLead(o){
+  if(!o||typeof o!=='object'||typeof o.name!=='string'||typeof o.phone!=='string')return null;
+  var st=STATES[o.st]?o.st:parseState(o.address), q=o.q&&typeof o.q==='object'?o.q:{};
+  var log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&typeof e.t==='number'&&isFinite(e.t)&&OUTS.indexOf(e.out)>-1;})
+    .map(function(e){return {t:e.t,out:e.out,note:str(e.note)};}).sort(function(a,b){return a.t-b.t;});
+  return {id:/^[\w-]{1,40}$/.test(o.id)?o.id:uid(),name:o.name,phone:o.phone,address:str(o.address),st:st,
+    tz:TZ[o.tz]?o.tz:(st?STATES[st][1]:'ET'),tzSet:typeof o.tzSet==='boolean'?o.tzSet:!st,
+    status:o.status==='new'||OUTS.indexOf(o.status)>-1?o.status:(log.length?log[log.length-1].out:'new'),
+    next:typeof o.next==='number'&&isFinite(o.next)?o.next:null,notes:str(o.notes),
+    q:{motiv:str(q.motiv),cond:str(q.cond),ask:str(q.ask),time:str(q.time)},log:log,example:!!o.example};
+}
+function readBackup(text){
+  var o; try{o=JSON.parse(text);}catch(e){return null;}
+  var d=o&&o.kind==='backup'&&o.data?o.data:o;
+  if(!d||!Array.isArray(d.leads))return null;
+  var leads=d.leads.map(cleanLead).filter(Boolean), dnc={}, src=d.dnc&&typeof d.dnc==='object'?d.dnc:{};
+  Object.keys(src).forEach(function(k){var e=src[k];if(/^\+?\d{1,15}$/.test(k)&&e&&typeof e.t==='number')dnc[k]={t:e.t,name:str(e.name),ex:e.ex?1:0};});
+  leads.forEach(function(l){var k=phoneKey(l.phone);if(l.status==='dnc'&&k&&!dnc[k])dnc[k]={t:l.log.length?l.log[l.log.length-1].t:Date.now(),name:l.name,ex:l.example?1:0};});
+  return {at:typeof o.at==='number'?o.at:null,leads:leads,dnc:dnc,settings:d.settings&&typeof d.settings==='object'?d.settings:{}};
+}
+function lastT(l){return l.log.length?l.log[l.log.length-1].t:0;}
+/* Merge never deletes: a lead matches by id or phone, calls are combined, and the side with the latest call wins the other fields. */
+function mergeBackup(b){
+  var added=0, upd=0, dn=0, idx=phoneIndex();
+  b.leads.forEach(function(n){
+    var k=phoneKey(n.phone), cur=byId(n.id)||(k?idx[k]:null);
+    if(!cur){S.leads.push(n);if(k)idx[k]=n;added++;return;}
+    var seen={}, log=cur.log.concat(n.log).filter(function(e){var s=e.t+'|'+e.out;if(seen[s])return false;seen[s]=1;return true;}).sort(function(x,y){return x.t-y.t;});
+    var changed=log.length!==cur.log.length;
+    if(lastT(n)>lastT(cur)){var id=cur.id;Object.keys(n).forEach(function(f){cur[f]=n[f];});cur.id=id;changed=true;}
+    cur.log=log; if(changed)upd++;
+  });
+  Object.keys(b.dnc).forEach(function(k){if(!S.dnc[k]){S.dnc[k]=b.dnc[k];dn++;}});
+  ['me','company','phone','offer'].forEach(function(f){if(!S.settings[f]&&typeof b.settings[f]==='string')S.settings[f]=b.settings[f];});
+  persist(); return [added,upd,dn];
+}
+function copyText(text,cb){
+  function fallback(){
+    try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);cb&&cb(!!ok);}catch(e){cb&&cb(false);}
+  }
+  try{navigator.clipboard.writeText(text).then(function(){cb&&cb(true);},fallback);}catch(e){fallback();}
+}
+function flash(btn){var o=btn.textContent;btn.textContent=T('copied');setTimeout(function(){btn.textContent=o;},1200);}
+
+/* ---------- events ---------- */
+/* tz '' means "follow the state"; with no state either, the lead falls back to ET and federal hours.
+   Returns 'ok', or 'dnc' / 'dup' when the number is blocked or already listed. idx: phoneIndex() reused across a paste. */
+function addLead(name,phone,addr,tz,st,idx){
+  var k=phoneKey(phone);
+  if(k&&S.dnc[k])return 'dnc';
+  if(k&&(idx||phoneIndex())[k])return 'dup';
+  st=STATES[st]?st:parseState(addr);
+  var set=!!TZ[tz];
+  var l={id:uid(),name:name,phone:phone,address:addr||'',st:st,tz:set?tz:(st?STATES[st][1]:'ET'),tzSet:set||!st,status:'new',next:null,notes:'',log:[]};
+  S.leads.push(l); if(idx&&k)idx[k]=l;
+  return 'ok';
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]'); if(!el)return;
+  var act=el.getAttribute('data-act'), id=el.getAttribute('data-id');
+  if(act==='sheet-bg'){if(e.target!==el)return; UI.openId=null;UI.confirmDel=false;renderSheet();render();return;}
+  if(act==='tab'){UI.tab=el.getAttribute('data-t');render();window.scrollTo(0,0);return;}
+  if(act==='drill-start'){startDrill();return;}
+  if(act==='drill-show'){UI.drill.phase='shown';clearInterval(drillTimer);drawDrill();return;}
+  if(act==='drill-grade'){gradeDrill(el.getAttribute('data-g'));return;}
+  if(act==='lang'){S.lang=el.getAttribute('data-l');persist();render();if(UI.openId)renderSheet();return;}
+  if(act==='log'){logCall(id,el.getAttribute('data-out'),'');render();return;}
+  if(act==='log-sheet'){var cn=document.getElementById('e-cn'); logCall(id,el.getAttribute('data-out'),cn?cn.value.trim():''); renderSheet();render();return;}
+  if(act==='undo'){undoLast();hideToast();return;}
+  if(act==='open'){UI.openId=id;UI.confirmDel=false;UI.confirmReopen=false;renderSheet();return;}
+  if(act==='close-sheet'){UI.openId=null;UI.confirmDel=false;UI.confirmReopen=false;renderSheet();render();return;}
+  if(act==='handoff'){var hl=byId(id);copyText(handoffText(hl),function(ok){if(ok)toast(T('copiedH'));});return;}
+  if(act==='copy-phone'){var l=byId(id); copyText(l.phone,function(ok){if(ok)flash(el);}); return;}
+  if(act==='copy-report'){copyText(shiftReport(),function(ok){if(ok)toast(T('copiedR'));});return;}
+  if(act==='copy-script'){copyText(SCRIPT_TEXTS[+el.getAttribute('data-i')]||'',function(ok){if(ok)flash(el);});return;}
+  if(act==='clear-ex'){S.leads=S.leads.filter(function(l){return !l.example;});Object.keys(S.dnc).forEach(function(k){if(S.dnc[k].ex)delete S.dnc[k];});persist();render();return;}
+  if(act==='toggle-add'){UI.showAdd=!UI.showAdd;UI.showPaste=false;render();return;}
+  if(act==='toggle-paste'){UI.showPaste=!UI.showPaste;UI.showAdd=false;render();return;}
+  if(act==='filter'){UI.filter=el.getAttribute('data-f');render();return;}
+  if(act==='reopen'){
+    /* Lifting a do-not-call takes a second tap: only when the owner asked to be called again. */
+    var r=byId(id); if(!UI.confirmReopen){UI.confirmReopen=true;renderSheet();return;}
+    UI.confirmReopen=false; delete S.dnc[phoneKey(r.phone)];
+    if(r.status==='dnc'){r.status=r.log.length>1?r.log[r.log.length-2].out:'new'; if(CLOSED.indexOf(r.status)>-1)r.status='na';}
+    r.next=Date.now(); persist();renderSheet();render();return;
+  }
+  if(act==='del'){if(!UI.confirmDel){UI.confirmDel=true;renderSheet();return;} S.leads=S.leads.filter(function(l){return l.id!==id;});UI.openId=null;UI.confirmDel=false;persist();renderSheet();render();return;}
+  if(act==='exp-leads'){exportFile('leads.csv',leadsCsv());return;}
+  if(act==='exp-log'){exportFile('call-log.csv',logCsv());return;}
+  if(act==='backup'){exportFile('callback-desk-backup-'+toInputVal(Date.now()).slice(0,10)+'.json',backupJson(),function(){S.lastBackup=Date.now();persist();render();});return;}
+  if(act==='restore-pick'){document.getElementById('restoreFile').click();return;}
+  if(act==='restore-go'){var mr=mergeBackup(UI.restore);UI.restore=null;render();toast(T('restored').apply(null,mr));return;}
+  if(act==='restore-no'){UI.restore=null;render();return;}
+  if(act==='paste-add'){
+    var txt=document.getElementById('p-text').value, ok=0, sk=0, dup=0, dn=0, idx=phoneIndex();
+    txt.split(/\r?\n/).forEach(function(line){
+      line=line.trim(); if(!line)return; var p=line.split(/\s*[,\t;]\s*/);
+      if(p.length<2||!p[0]||!p[1]){sk++;return;}
+      /* A trailing zone code is a time zone, unless it is also a state code (CT, MT, AZ...) and the address has no state yet. */
+      var last=(p[p.length-1]||'').toUpperCase(), addr=p.slice(2).join(', '), tz='';
+      if(p.length>=4&&TZ[last]){var rest=p.slice(2,p.length-1).join(', ');if(!STATES[last]||parseState(rest)){tz=last;addr=rest;}}
+      var r=addLead(p[0],p[1],addr,tz,'',idx); if(r==='ok')ok++; else if(r==='dup')dup++; else dn++;
+    });
+    var pm=ok+' '+T('added')+(dup?' · '+dup+' '+T('nDup'):'')+(dn?' · '+dn+' '+T('nDnc'):'')+(sk?' · '+sk+' '+T('skipped'):'');
+    if(ok){persist();UI.showPaste=false;render();toast(pm);}
+    else document.getElementById('pasteMsg').textContent=dup||dn?pm:T('needNamePhone');
+    return;
+  }
+});
+document.addEventListener('submit',function(e){
+  if(e.target.id!=='addForm')return; e.preventDefault();
+  var n=document.getElementById('a-name').value.trim(), p=document.getElementById('a-phone').value.trim();
+  if(!n||!p){document.getElementById('addMsg').textContent=T('needNamePhone');return;}
+  var r=addLead(n,p,document.getElementById('a-addr').value.trim(),document.getElementById('a-tz').value,document.getElementById('a-st').value);
+  if(r==='dnc'){document.getElementById('addMsg').textContent=T('isDnc')(fmtD(dncOf(p).t));return;}
+  if(r==='dup'){document.getElementById('addMsg').textContent=T('isDup')(phoneIndex()[phoneKey(p)].name);return;}
+  persist();UI.showAdd=false;render();
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='q'){UI.q=t.value;document.getElementById('list').innerHTML=leadRows();return;}
+  if(t.hasAttribute('data-q')){var ql=byId(UI.openId);if(ql){Q(ql)[t.getAttribute('data-q')]=t.value;persist();var qc=document.getElementById('qcount');if(qc)qc.textContent=qCount(ql)+'/4 '+T('answered');}return;}
+  if(t.hasAttribute('data-set')){S.settings[t.getAttribute('data-set')]=t.value;persist();document.getElementById('scriptBody').innerHTML=scriptBody();return;}
+  if(t.hasAttribute('data-f')&&t.tagName!=='SELECT'&&t.type!=='datetime-local'){var l=byId(UI.openId); if(l){l[t.getAttribute('data-f')]=t.value;persist();}}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='s-lead'){UI.scriptLead=t.value;document.getElementById('scriptBody').innerHTML=scriptBody();return;}
+  if(t.hasAttribute('data-goal')){
+    var gk=t.getAttribute('data-goal'), gv=parseInt(t.value,10);
+    S.settings.goals=S.settings.goals||{}; S.settings.goals[gk]=gv>0?Math.min(gv,999):GOALS[gk];
+    UI.goalsOpen=true; persist(); render(); return;
+  }
+  if(t.id==='restoreFile'&&t.files&&t.files[0]){
+    var fr=new FileReader();
+    fr.onload=function(){var b=readBackup(String(fr.result));if(!b){toast(T('badBackup'));return;}UI.restore=b;render();};
+    fr.readAsText(t.files[0]);t.value='';return;
+  }
+  if(t.hasAttribute('data-f')){
+    var l=byId(UI.openId); if(!l)return; var f=t.getAttribute('data-f');
+    var v=t.value;
+    if(f==='next')l.next=v?new Date(v).getTime():null;
+    else if(f==='st'){l.st=v; if(!v)l.tzSet=true; else if(!l.tzSet)l.tz=STATES[v][1];}
+    else if(f==='tz'){if(v){l.tz=v;l.tzSet=true;}else{l.tzSet=false;if(l.st)l.tz=STATES[l.st][1];}}
+    else l[f]=v;
+    persist(); if(f==='tz'||f==='st')renderSheet(); render();
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&UI.openId){UI.openId=null;renderSheet();render();}});
+
+render();
+setInterval(function(){if(!UI.openId&&UI.tab==='today'&&!document.activeElement.closest('[data-act]'))render();},60000);
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
