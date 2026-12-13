@@ -219,6 +219,7 @@ en:{
  csvOpen:'Import CSV', csvFile:'Choose a CSV file', csvHeader:'First row contains column names',
  csvColumn:function(n){return 'Column '+n;}, csvUnused:'Not mapped', csvAddress:'Address',
  csvPreview:'First five rows', csvReady:'ready to add', csvConfirm:'Import', csvReading:'Reading CSV…',
+ csvSaveFailed:'Could not save the import. Check browser storage and try again.',
  csvBad:'This CSV could not be read. Check the commas and quotes.', csvEmpty:'There are no data rows.',
  csvMap:'Choose separate columns for the name and phone. Use each column only once.',
  needNamePhone:'Add at least a name and a phone number.',
@@ -290,6 +291,7 @@ ar:{
  csvOpen:'استيراد CSV', csvFile:'اختر ملف CSV', csvHeader:'أول سطر فيه أسماء الأعمدة',
  csvColumn:function(n){return 'العمود '+n;}, csvUnused:'مش مستخدم', csvAddress:'العنوان',
  csvPreview:'أول خمس صفوف', csvReady:'جاهز للإضافة', csvConfirm:'استورد', csvReading:'جاري قراءة ملف CSV…',
+ csvSaveFailed:'مقدرناش نحفظ الاستيراد. اتأكد إن فيه مساحة في المتصفح وجرب تاني.',
  csvBad:'مقدرناش نقرأ ملف CSV. راجع الفواصل وعلامات التنصيص.', csvEmpty:'مفيش صفوف بيانات.',
  csvMap:'اختر عمود مختلف للاسم والرقم. استخدم كل عمود مرة واحدة.',
  needNamePhone:'اكتب الاسم والرقم على الأقل.',
@@ -464,7 +466,7 @@ function load(){
   try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&o.leads) return o;}}catch(e){}
   return seed();
 }
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
 /* Leads saved before owner states existed: read the state from the address. */
 function migrate(){
   S.leads.forEach(function(l){
@@ -1124,17 +1126,26 @@ function csvMapping(state,header){
   state.header=header;
   state.columns=header?csvColumns(state.rows[0]):CSV_FIELDS.map(function(_,i){return i<state.width?i:-1;});
 }
+function csvLeadIds(){
+  var used=new Set(S.leads.map(function(lead){return lead.id;})), suffix=0;
+  return function(){
+    var base=uid(), id=base;
+    while(used.has(id))id=base+'-'+(++suffix);
+    used.add(id);
+    return id;
+  };
+}
 function csvBatch(state,commit){
   var columns=state.columns, used=columns.filter(function(i){return i>=0;});
   if(columns[0]<0||columns[1]<0||used.some(function(i,j){return used.indexOf(i)!==j;}))return null;
-  var counts={ok:0,dup:0,dnc:0,skipped:0}, sample=[], idx=phoneIndex();
+  var counts={ok:0,dup:0,dnc:0,skipped:0}, sample=[], idx=phoneIndex(), newId=commit?csvLeadIds():null;
   for(var i=state.header?1:0;i<state.rows.length;i++){
     var row=state.rows[i], values=columns.map(function(col){return (row[col]||'').trim();});
     if(sample.length<5)sample.push(values);
     var name=values[0], phone=values[1], address=values[2], tz=values[3].toUpperCase();
     if(!name||!phone){counts.skipped++;continue;}
     var result;
-    if(commit)result=addLead(name,phone,address,tz,'',idx);
+    if(commit)result=addLead(name,phone,address,tz,'',idx,newId);
     else{
       var k=phoneKey(phone);
       result=leadPhoneStatus(k,idx);
@@ -1175,7 +1186,7 @@ function importCsvCard(){
         }).join('')+'</tbody></table>'+
         '<p class="tip" role="status" id="csv-summary">'+esc(csvSummary(batch.counts,'csvReady'))+'</p>';
     }
-    html+='<div class="outs"><button type="button" class="btn primary" data-act="csv-confirm"'+
+    html+='<div class="outs"><button type="button" class="btn primary" id="csv-confirm" data-act="csv-confirm"'+
       (batch&&batch.sample.length?'':' disabled')+'>'+esc(T('csvConfirm'))+'</button>';
   }else html+='<div class="outs">';
   return html+'<button type="button" class="btn" data-act="toggle-csv">'+esc(T('cancel'))+'</button></div></div>';
@@ -1215,12 +1226,12 @@ function leadPhoneStatus(key,idx){
 /* ---------- events ---------- */
 /* tz '' means "follow the state"; with no state either, the lead falls back to ET and federal hours.
    Returns 'ok', or 'dnc' / 'dup' when the number is blocked or already listed. idx: phoneIndex() reused across a paste. */
-function addLead(name,phone,addr,tz,st,idx){
+function addLead(name,phone,addr,tz,st,idx,newId){
   var k=phoneKey(phone), result=leadPhoneStatus(k,idx||phoneIndex());
   if(result!=='ok')return result;
   st=STATES[st]?st:parseState(addr);
   var set=!!TZ[tz];
-  var l={id:uid(),name:name,phone:phone,address:addr||'',st:st,tz:set?tz:(st?STATES[st][1]:'ET'),tzSet:set||!st,status:'new',next:null,notes:'',log:[]};
+  var l={id:newId?newId():uid(),name:name,phone:phone,address:addr||'',st:st,tz:set?tz:(st?STATES[st][1]:'ET'),tzSet:set||!st,status:'new',next:null,notes:'',log:[]};
   S.leads.push(l); if(idx&&k)idx[k]=l;
   return 'ok';
 }
@@ -1250,9 +1261,13 @@ document.addEventListener('click',function(e){
     renderCsv(UI.csv?'csv-file':'csv-toggle');return;
   }
   if(act==='csv-confirm'&&UI.csv&&UI.csv.rows){
-    var batch=csvBatch(UI.csv,true);
+    var previousLength=S.leads.length, batch=csvBatch(UI.csv,true);
     if(!batch||!batch.sample.length)return;
-    if(batch.counts.ok)persist();
+    if(batch.counts.ok&&!persist()){
+      S.leads.length=previousLength;
+      UI.csv.message='csvSaveFailed';
+      renderCsv('csv-confirm');return;
+    }
     UI.csv={result:batch.counts};renderCsv('csv-file');return;
   }
   if(act==='filter'){UI.filter=el.getAttribute('data-f');render();return;}

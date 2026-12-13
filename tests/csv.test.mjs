@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { appScript } from './app-script.mjs';
 
 const script = appScript().replace('render();\nsetInterval(', [
-  'globalThis.csvTest={parseLeadCsv:parseLeadCsv,S:S,UI:UI,addLead:addLead,phoneKey:phoneKey,render:render};',
+  'globalThis.csvTest={parseLeadCsv:parseLeadCsv,S:S,UI:UI,addLead:addLead,phoneKey:phoneKey,render:render,persist:persist};',
   'render();', 'setInterval(',
 ].join('\n'));
 
@@ -13,6 +13,8 @@ function desk() {
   const elements = new Map();
   const reads = [];
   const writes = [];
+  let stored = JSON.stringify({ v: 1, lang: 'en', settings: {}, leads: [], dnc: {} });
+  let failWrites = false;
   const el = (id = '') => ({
     id, innerHTML: '', textContent: '', value: '', setAttribute() {}, closest() { return null; },
     focus() { document.activeElement = this; },
@@ -28,8 +30,12 @@ function desk() {
   const context = {
     document,
     localStorage: {
-      getItem: () => JSON.stringify({ v: 1, lang: 'en', settings: {}, leads: [], dnc: {} }),
-      setItem: (key, value) => writes.push([key, value]),
+      getItem: () => stored,
+      setItem(key, value) {
+        if (failWrites) throw new Error('fictional storage failure');
+        stored = value;
+        writes.push([key, value]);
+      },
     },
     setInterval() {},
     setTimeout() {},
@@ -53,7 +59,13 @@ function desk() {
   });
   function pick(text) { change('csv-file', { files: [{ text }] }); return reads.pop(); }
   function state() { return JSON.stringify(engine.S); }
-  return { engine, click, change, pick, writes, state, html: () => document.getElementById('app').innerHTML };
+  return {
+    engine, click, change, pick, writes, state, stored: () => stored,
+    focused: () => document.activeElement.id,
+    setWriteFailure(value) { failWrites = value; },
+    freezeIdInputs() { vm.runInContext('Date.now = () => 1700000000000; Math.random = () => 0.5;', context); },
+    html: () => document.getElementById('app').innerHTML,
+  };
 }
 
 const normalized = value => JSON.parse(JSON.stringify(value));
@@ -190,4 +202,58 @@ test('CSV preview escapes file contents and provides Arabic labels', () => {
   assert.match(d.html(), /&lt;draft&gt;/);
   assert.doesNotMatch(d.html(), /<draft>/);
   assert.equal(d.engine.UI.csv.header, true);
+});
+
+test('failed CSV save rolls back only its new rows and can retry the same preview', () => {
+  const d = desk();
+  d.engine.addLead('Existing Example', '512-555-0111', '', '', '');
+  d.engine.S.dnc[d.engine.phoneKey('512-555-0112')] = { t: 0, name: 'Blocked Example' };
+  d.engine.persist();
+  const before = d.state();
+  d.click('toggle-csv');
+  d.pick('Phone,Name\n512-555-0101,Casey Sample\n512-555-0102,Dana Sample')();
+  const preview = d.engine.UI.csv;
+  assert.deepEqual(normalized(preview.columns), [1, 0, -1, -1]);
+
+  d.setWriteFailure(true);
+  d.click('csv-confirm');
+  assert.equal(d.state(), before);
+  assert.equal(d.stored(), before);
+  assert.equal(d.writes.length, 1);
+  assert.equal(d.engine.UI.csv, preview);
+  assert.equal(d.focused(), 'csv-confirm');
+  assert.deepEqual(normalized(preview.columns), [1, 0, -1, -1]);
+  assert.match(d.html(), /Could not save the import/);
+  assert.match(d.html(), /2 ready to add/);
+  assert.doesNotMatch(d.html(), /id="csv-result"/);
+
+  d.engine.S.lang = 'ar';
+  d.engine.render();
+  assert.match(d.html(), /مقدرناش نحفظ الاستيراد/);
+  d.engine.S.lang = 'en';
+
+  d.setWriteFailure(false);
+  d.click('csv-confirm');
+  assert.equal(d.writes.length, 2);
+  assert.equal(d.stored(), d.state());
+  assert.deepEqual(JSON.parse(d.stored()).leads.map(lead => lead.phone), [
+    '512-555-0111', '512-555-0101', '512-555-0102',
+  ]);
+  assert.deepEqual(JSON.parse(d.stored()).dnc, JSON.parse(before).dnc);
+  assert.match(d.html(), /2 added/);
+  assert.doesNotMatch(d.html(), /Could not save the import/);
+});
+
+test('CSV allocates distinct IDs when new and existing leads get the same generated ID', () => {
+  const d = desk();
+  d.freezeIdInputs();
+  d.engine.addLead('Existing Example', '512-555-0111', '', '', '');
+  const existingId = d.engine.S.leads[0].id;
+  d.click('toggle-csv');
+  d.pick('Casey Sample,512-555-0101\nDana Sample,512-555-0102')();
+  d.click('csv-confirm');
+  const leads = JSON.parse(d.stored()).leads;
+  assert.deepEqual(leads.map(lead => lead.phone), ['512-555-0111', '512-555-0101', '512-555-0102']);
+  assert.equal(leads[0].id, existingId);
+  assert.equal(new Set(leads.map(lead => lead.id)).size, 3);
 });
