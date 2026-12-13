@@ -128,6 +128,14 @@ label{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-b
 .lrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
 .lrow:hover{border-color:var(--muted)}
 .lrow .r{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.csv-card{margin-bottom:14px}
+.csv-card input[type=file]{display:block;max-width:100%;margin-bottom:10px;color:var(--ink)}
+.csv-header{display:flex;align-items:center;gap:6px;margin:8px 0 12px}
+.csv-card .fields>*{min-width:0}
+.csv-card select{max-width:100%}
+.csv-preview{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0;text-align:start;font-size:13px}
+.csv-preview caption{text-align:start;font-weight:600;margin-bottom:4px}
+.csv-preview th,.csv-preview td{border-bottom:1px solid var(--line);padding:5px;text-align:start;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
 .sheetbg{position:fixed;inset:0;background:rgba(8,14,20,.55);z-index:30;display:flex;justify-content:center;align-items:flex-end}
 @media(min-width:760px){.sheetbg{align-items:center}}
 .sheet{background:var(--surface);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
@@ -208,6 +216,11 @@ en:{
  addLead:'Add lead', pasteMany:'Paste many', add:'Add', cancel:'Cancel', search:'Search name, phone or property',
  fAll:'All', fDue:'Due', fNew:'New', fOpen:'In progress', fClosed:'Closed',
  pasteHelp:'One per line: name, phone, property address ending with the state (14 Oak St, Austin TX). A time zone at the end (ET, CT, MT, AZ, PT, AK, HI) is optional.', added:'added', skipped:'skipped',
+ csvOpen:'Import CSV', csvFile:'Choose a CSV file', csvHeader:'First row contains column names',
+ csvColumn:function(n){return 'Column '+n;}, csvUnused:'Not mapped', csvAddress:'Address',
+ csvPreview:'First five rows', csvReady:'ready to add', csvConfirm:'Import', csvReading:'Reading CSV…',
+ csvBad:'This CSV could not be read. Check the commas and quotes.', csvEmpty:'There are no data rows.',
+ csvMap:'Choose separate columns for the name and phone. Use each column only once.',
  needNamePhone:'Add at least a name and a phone number.',
  noLeads:'No leads match. Add one above or paste a list.',
  exportLeads:'Export leads', exportLog:'Export call log', copiedCsv:'Copied to clipboard', saved:'Saved',
@@ -274,6 +287,11 @@ ar:{
  addLead:'أضف رقم', pasteMany:'الصق كتير', add:'أضف', cancel:'إلغاء', search:'ابحث بالاسم أو الرقم أو العقار',
  fAll:'الكل', fDue:'مطلوب', fNew:'جديد', fOpen:'جاري', fClosed:'مقفول',
  pasteHelp:'سطر لكل رقم: الاسم، الرقم، عنوان العقار وفي آخره الولاية (14 Oak St, Austin TX). التوقيت في الآخر (ET, CT, MT, AZ, PT, AK, HI) اختياري.', added:'اتضاف', skipped:'اتتجاهل',
+ csvOpen:'استيراد CSV', csvFile:'اختر ملف CSV', csvHeader:'أول سطر فيه أسماء الأعمدة',
+ csvColumn:function(n){return 'العمود '+n;}, csvUnused:'مش مستخدم', csvAddress:'العنوان',
+ csvPreview:'أول خمس صفوف', csvReady:'جاهز للإضافة', csvConfirm:'استورد', csvReading:'جاري قراءة ملف CSV…',
+ csvBad:'مقدرناش نقرأ ملف CSV. راجع الفواصل وعلامات التنصيص.', csvEmpty:'مفيش صفوف بيانات.',
+ csvMap:'اختر عمود مختلف للاسم والرقم. استخدم كل عمود مرة واحدة.',
  needNamePhone:'اكتب الاسم والرقم على الأقل.',
  noLeads:'مفيش نتايج. أضف رقم من فوق أو الصق قايمة.',
  exportLeads:'تصدير الأرقام', exportLog:'تصدير سجل المكالمات', copiedCsv:'اتنسخ الملف', saved:'اتحفظ',
@@ -390,7 +408,7 @@ function uid(){return 'l'+Date.now().toString(36)+Math.random().toString(36).sli
 
 /* ---------- state ---------- */
 var S=null;
-var UI={tab:'today',q:'',filter:'all',openId:null,showAdd:false,showPaste:false,confirmDel:false,scriptLead:'',undo:null,drill:{i:-1,phase:'idle',t0:0}};
+var UI={tab:'today',q:'',filter:'all',openId:null,showAdd:false,showPaste:false,csv:null,confirmDel:false,scriptLead:'',undo:null,drill:{i:-1,phase:'idle',t0:0}};
 
 /* ---------- training content ---------- */
 var FLOW=[
@@ -692,7 +710,7 @@ function stOptions(sel,blank){return '<option value="">'+esc(blank)+'</option>'+
 function viewLeads(){
   var h=exampleBanner();
   h+='<div class="head"><div><h2>'+esc(T('tLeads'))+' <span class="mono" style="font-size:16px;color:var(--muted)">'+S.leads.length+'</span></h2></div>'+
-     '<div class="tools" style="margin:0"><button type="button" class="btn primary" data-act="toggle-add">'+esc(T('addLead'))+'</button><button type="button" class="btn" data-act="toggle-paste">'+esc(T('pasteMany'))+'</button>'+
+     '<div class="tools" style="margin:0"><button type="button" class="btn primary" data-act="toggle-add">'+esc(T('addLead'))+'</button><button type="button" class="btn" data-act="toggle-paste">'+esc(T('pasteMany'))+'</button><button type="button" id="csv-toggle" class="btn" data-act="toggle-csv" aria-expanded="'+!!UI.csv+'">'+esc(T('csvOpen'))+'</button>'+
      '</div></div>';
   if(UI.showAdd){
     h+='<form class="card" id="addForm" style="margin-bottom:14px"><div class="fields two">'+
@@ -708,6 +726,7 @@ function viewLeads(){
     h+='<div class="card" style="margin-bottom:14px"><label for="p-text">'+esc(T('pasteHelp'))+'</label><textarea id="p-text" dir="ltr" placeholder="Jane Roe, (555) 010-0199, 14 Oak St, Austin TX"></textarea>'+
       '<p class="tip" id="pasteMsg" style="margin-top:8px"></p><div class="outs"><button type="button" class="btn primary" data-act="paste-add">'+esc(T('add'))+'</button><button type="button" class="btn" data-act="toggle-paste">'+esc(T('cancel'))+'</button></div></div>';
   }
+  if(UI.csv)h+=importCsvCard();
   h+='<div class="tools"><input type="search" id="q" value="'+esc(UI.q)+'" placeholder="'+esc(T('search'))+'" aria-label="'+esc(T('search'))+'"></div>';
   h+='<div class="chips">'+[['all','fAll'],['due','fDue'],['new','fNew'],['open','fOpen'],['closed','fClosed']].map(function(f){return '<button type="button" class="chip" data-act="filter" data-f="'+f[0]+'" aria-pressed="'+(UI.filter===f[0])+'">'+esc(T(f[1]))+'</button>';}).join('')+'</div>';
   h+='<div id="list">'+leadRows()+'</div>';
@@ -1063,13 +1082,142 @@ function copyText(text,cb){
 }
 function flash(btn){var o=btn.textContent;btn.textContent=T('copied');setTimeout(function(){btn.textContent=o;},1200);}
 
+/* ---------- CSV lead import ---------- */
+var CSV_FIELDS=[
+  ['name',['name','lead name','full name','الاسم']],
+  ['phone',['phone','phone number','mobile','mobile number','الرقم','رقم الهاتف']],
+  ['csvAddress',['address','property','property address','العنوان','عنوان العقار']],
+  ['tz',['tz','timezone','time zone','التوقيت','المنطقة الزمنية']]
+];
+function parseLeadCsv(text){
+  text=text.replace(/^\uFEFF/,'');
+  var rows=[], row=[], cell='', quoted=false, closedQuote=false;
+  function endCell(){row.push(cell); cell=''; closedQuote=false;}
+  function endRow(){endCell(); if(row.length>1||row[0].trim())rows.push(row); row=[];}
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(quoted){
+      if(c==='"'){
+        if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closedQuote=true;}
+      }else cell+=c;
+    }else if(c===',')endCell();
+    else if(c==='\r'||c==='\n'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      endRow();
+    }else if(closedQuote)return null;
+    else if(c==='"'){
+      if(cell)return null;
+      quoted=true;
+    }else cell+=c;
+  }
+  if(quoted)return null;
+  endRow();
+  return rows;
+}
+function csvHeaderKey(value){return value.trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');}
+function csvColumns(first){
+  return CSV_FIELDS.map(function(field){
+    return first.findIndex(function(title){return field[1].indexOf(csvHeaderKey(title))!==-1;});
+  });
+}
+function csvMapping(state,header){
+  state.header=header;
+  state.columns=header?csvColumns(state.rows[0]):CSV_FIELDS.map(function(_,i){return i<state.width?i:-1;});
+}
+function csvBatch(state,commit){
+  var columns=state.columns, used=columns.filter(function(i){return i>=0;});
+  if(columns[0]<0||columns[1]<0||used.some(function(i,j){return used.indexOf(i)!==j;}))return null;
+  var counts={ok:0,dup:0,dnc:0,skipped:0}, sample=[], idx=phoneIndex();
+  for(var i=state.header?1:0;i<state.rows.length;i++){
+    var row=state.rows[i], values=columns.map(function(col){return (row[col]||'').trim();});
+    if(sample.length<5)sample.push(values);
+    var name=values[0], phone=values[1], address=values[2], tz=values[3].toUpperCase();
+    if(!name||!phone){counts.skipped++;continue;}
+    var result;
+    if(commit)result=addLead(name,phone,address,tz,'',idx);
+    else{
+      var k=phoneKey(phone);
+      result=leadPhoneStatus(k,idx);
+      if(result==='ok'&&k)idx[k]=true;
+    }
+    counts[result]++;
+  }
+  return {counts:counts,sample:sample};
+}
+function csvSummary(counts,addedLabel){
+  return counts.ok+' '+T(addedLabel)+' · '+counts.dup+' '+T('nDup')+' · '+counts.dnc+' '+T('nDnc')+' · '+counts.skipped+' '+T('skipped');
+}
+function importCsvCard(){
+  var state=UI.csv;
+  var html='<div class="card csv-card"><label for="csv-file">'+esc(T('csvFile'))+'</label>'+
+    '<input type="file" id="csv-file" accept=".csv,text/csv">';
+  if(state.message)html+='<p class="tip" role="status">'+esc(T(state.message))+'</p>';
+  if(state.result)html+='<p class="tip" role="status" id="csv-result">'+esc(csvSummary(state.result,'added'))+'</p>';
+  if(state.rows&&state.rows.length){
+    html+='<label class="csv-header"><input id="csv-header" type="checkbox"'+(state.header?' checked':'')+'> '+esc(T('csvHeader'))+'</label>';
+    var labels=[], first=state.rows[0];
+    for(var i=0;i<state.width;i++)labels.push(T('csvColumn')(i+1)+(state.header&&first[i]?' · '+first[i]:''));
+    html+='<div class="fields two">'+CSV_FIELDS.map(function(field,n){
+      var id='csv-col-'+n;
+      return '<div><label for="'+id+'">'+esc(T(field[0]))+'</label><select id="'+id+'" data-csv-column="'+n+'">'+
+        '<option value="-1">'+esc(T('csvUnused'))+'</option>'+
+        labels.map(function(label,j){return '<option value="'+j+'"'+(state.columns[n]===j?' selected':'')+'>'+esc(label)+'</option>';}).join('')+
+        '</select></div>';
+    }).join('')+'</div>';
+    var batch=csvBatch(state,false);
+    if(!batch)html+='<p class="tip" role="status">'+esc(T('csvMap'))+'</p>';
+    else if(!batch.sample.length)html+='<p class="tip" role="status">'+esc(T('csvEmpty'))+'</p>';
+    else{
+      html+='<table class="csv-preview"><caption>'+esc(T('csvPreview'))+'</caption><thead><tr>'+
+        CSV_FIELDS.map(function(f){return '<th scope="col">'+esc(T(f[0]))+'</th>';}).join('')+
+        '</tr></thead><tbody>'+batch.sample.map(function(row){
+          return '<tr>'+row.map(function(value){return '<td dir="auto">'+esc(value)+'</td>';}).join('')+'</tr>';
+        }).join('')+'</tbody></table>'+
+        '<p class="tip" role="status" id="csv-summary">'+esc(csvSummary(batch.counts,'csvReady'))+'</p>';
+    }
+    html+='<div class="outs"><button type="button" class="btn primary" data-act="csv-confirm"'+
+      (batch&&batch.sample.length?'':' disabled')+'>'+esc(T('csvConfirm'))+'</button>';
+  }else html+='<div class="outs">';
+  return html+'<button type="button" class="btn" data-act="toggle-csv">'+esc(T('cancel'))+'</button></div></div>';
+}
+function renderCsv(focusId){
+  render();
+  var el=document.getElementById(focusId);if(el)el.focus();
+}
+function readLeadCsv(file){
+  var state=UI.csv={message:'csvReading'};
+  renderCsv('csv-file');
+  var reader=new FileReader();
+  reader.onload=function(){
+    if(UI.csv!==state)return;
+    var rows=parseLeadCsv(String(reader.result));
+    if(rows&&rows.length){
+      state.rows=rows; state.width=rows.reduce(function(w,row){return Math.max(w,row.length);},0);
+      csvMapping(state,csvColumns(rows[0]).filter(function(i){return i>=0;}).length>=2);
+      state.message='';
+    }else state.message=rows?'csvEmpty':'csvBad';
+    var focused=document.activeElement.id;
+    renderCsv(focused==='csv-file'&&state.rows?'csv-header':focused);
+  };
+  reader.onerror=function(){
+    if(UI.csv!==state)return;
+    state.message='csvBad';renderCsv(document.activeElement.id);
+  };
+  reader.readAsText(file);
+}
+
+function leadPhoneStatus(key,idx){
+  if(key&&S.dnc[key])return 'dnc';
+  if(key&&idx[key])return 'dup';
+  return 'ok';
+}
+
 /* ---------- events ---------- */
 /* tz '' means "follow the state"; with no state either, the lead falls back to ET and federal hours.
    Returns 'ok', or 'dnc' / 'dup' when the number is blocked or already listed. idx: phoneIndex() reused across a paste. */
 function addLead(name,phone,addr,tz,st,idx){
-  var k=phoneKey(phone);
-  if(k&&S.dnc[k])return 'dnc';
-  if(k&&(idx||phoneIndex())[k])return 'dup';
+  var k=phoneKey(phone), result=leadPhoneStatus(k,idx||phoneIndex());
+  if(result!=='ok')return result;
   st=STATES[st]?st:parseState(addr);
   var set=!!TZ[tz];
   var l={id:uid(),name:name,phone:phone,address:addr||'',st:st,tz:set?tz:(st?STATES[st][1]:'ET'),tzSet:set||!st,status:'new',next:null,notes:'',log:[]};
@@ -1095,8 +1243,18 @@ document.addEventListener('click',function(e){
   if(act==='copy-report'){copyText(shiftReport(),function(ok){if(ok)toast(T('copiedR'));});return;}
   if(act==='copy-script'){copyText(SCRIPT_TEXTS[+el.getAttribute('data-i')]||'',function(ok){if(ok)flash(el);});return;}
   if(act==='clear-ex'){S.leads=S.leads.filter(function(l){return !l.example;});Object.keys(S.dnc).forEach(function(k){if(S.dnc[k].ex)delete S.dnc[k];});persist();render();return;}
-  if(act==='toggle-add'){UI.showAdd=!UI.showAdd;UI.showPaste=false;render();return;}
-  if(act==='toggle-paste'){UI.showPaste=!UI.showPaste;UI.showAdd=false;render();return;}
+  if(act==='toggle-add'){UI.showAdd=!UI.showAdd;UI.showPaste=false;UI.csv=null;render();return;}
+  if(act==='toggle-paste'){UI.showPaste=!UI.showPaste;UI.showAdd=false;UI.csv=null;render();return;}
+  if(act==='toggle-csv'){
+    UI.csv=UI.csv?null:{};UI.showAdd=false;UI.showPaste=false;
+    renderCsv(UI.csv?'csv-file':'csv-toggle');return;
+  }
+  if(act==='csv-confirm'&&UI.csv&&UI.csv.rows){
+    var batch=csvBatch(UI.csv,true);
+    if(!batch||!batch.sample.length)return;
+    if(batch.counts.ok)persist();
+    UI.csv={result:batch.counts};renderCsv('csv-file');return;
+  }
   if(act==='filter'){UI.filter=el.getAttribute('data-f');render();return;}
   if(act==='reopen'){
     /* Lifting a do-not-call takes a second tap: only when the owner asked to be called again. */
@@ -1151,6 +1309,11 @@ document.addEventListener('change',function(e){
     var gk=t.getAttribute('data-goal'), gv=parseInt(t.value,10);
     S.settings.goals=S.settings.goals||{}; S.settings.goals[gk]=gv>0?Math.min(gv,999):GOALS[gk];
     UI.goalsOpen=true; persist(); render(); return;
+  }
+  if(t.id==='csv-file'&&UI.csv&&t.files&&t.files[0]){readLeadCsv(t.files[0]);return;}
+  if(t.id==='csv-header'&&UI.csv&&UI.csv.rows){csvMapping(UI.csv,t.checked);renderCsv(t.id);return;}
+  if(t.hasAttribute('data-csv-column')&&UI.csv&&UI.csv.rows){
+    UI.csv.columns[+t.getAttribute('data-csv-column')]=+t.value;renderCsv(t.id);return;
   }
   if(t.id==='restoreFile'&&t.files&&t.files[0]){
     var fr=new FileReader();

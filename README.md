@@ -49,7 +49,7 @@ Everything on this page is made up: the leads are the app's own examples, with p
 | **Today** | The leads due now, the ones open to call first. Each card shows the owner's local time and whether their state allows a call at this moment, and if not, when it opens. |
 | **Calling rules** | 8:00 to 21:00 in the owner's time everywhere (the federal rule), plus the stricter hours, Sunday and holiday bans and 24-hour call limits of [20 states](docs/calling-rules.md). States split between two time zones are checked in both until the caller picks one. |
 | **Do not call** | One tap puts a number on the list. It stays blocked even if the lead is deleted or pasted in again, in any format. Allowing calls again takes a second tap. |
-| **Leads** | Add one, or paste a whole list: name, phone, property address. Duplicates are caught however the number is written. Search, filters, and CSV export of the leads and the call log. |
+| **Leads** | Add one, paste a list, or preview and import a CSV of names, phones, and property addresses. Duplicates are caught however the number is written. Search, filters, and CSV export of the leads and the call log. |
 | **Calling** | Through the Dialpad app, a dialpad.com link, or the phone's own dialer, chosen per device. The outcome goes in with one tap, sets the next call (voicemail: in two days; no answer, call back, interested: tomorrow) and can be undone. |
 | **Scripts** | Voicemail scripts, the opening, and answers to the usual objections, filled in with the caller's and the lead's details. Four qualifying questions and a handoff summary to copy for the manager. |
 | **Training** | The call step by step, 20-second objection drills that keep track of the weakest answers, and a glossary for callers whose first language is not English. |
@@ -92,6 +92,7 @@ The first time, the app shows six example leads so you can see how it works. **C
 
 1. On **Scripts**, fill in your name, the company you call for, your callback number and what you offer. Pick how this device calls: the Dialpad app, a dialpad.com link, or the phone app.
 2. On **Leads**, add leads one by one or paste a list, one per line: `name, phone, property address ending with the state`, for example `Dana Whitfield, (614) 555-0142, 418 Alder Creek Rd, Columbus OH`.
+   For a CSV, choose **Import CSV** on **Leads**, confirm the column mapping and first rows, then press **Import**. The first row can contain column names. A separate time-zone column is optional. Duplicate and do-not-call counts appear before confirmation, and cancelling leaves your list alone. The file stays in the browser.
 3. Work from **Today**: call, tap the outcome, move to the next one.
 4. Back up from **Leads** at least once a week, and keep the file somewhere safe.
 
