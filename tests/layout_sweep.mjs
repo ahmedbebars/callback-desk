@@ -20,6 +20,7 @@ const STEPS = {
   leads: ['[data-act=tab][data-t=leads]'],
   add: ['[data-act=tab][data-t=leads]', '[data-act=toggle-add]'],
   paste: ['[data-act=tab][data-t=leads]', '[data-act=toggle-paste]'],
+  csv: ['[data-act=tab][data-t=leads]', '[data-act=toggle-csv]'],
   scripts: ['[data-act=tab][data-t=scripts]'],
   train: ['[data-act=tab][data-t=train]'],
   stats: ['[data-act=tab][data-t=stats]'],
@@ -157,6 +158,19 @@ async function main() {
             for (const step of STEPS[view]) {
               if (!(await press(tab, step))) tab.errors.push("nothing to press: " + step);
               await sleep(80);
+            }
+            if (view === "csv") {
+              // Exercise the real FileReader path with a fictional record and a quoted address.
+              await tab.eval(`(() => {
+                const input = document.getElementById("csv-file");
+                const rows = 'Name,Phone,Address,Time zone\\nCasey Sample,512-555-0100,"14 Fictional Oak St, Austin TX",CT';
+                const data = new DataTransfer();
+                data.items.add(new File([rows], "fixture.csv", { type: "text/csv" }));
+                input.files = data.files;
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+              })()`);
+              for (let i = 0; i < 20 && !(await tab.eval('!!document.getElementById("csv-summary")')); i++) await sleep(25);
+              if (!(await tab.eval('!!document.getElementById("csv-summary")'))) tab.errors.push("CSV preview did not render");
             }
             await sleep(300);
             const found = [...(await tab.eval("(" + inspect.toString() + ")()")), ...tab.errors];

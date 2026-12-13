@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
+- Preview and map CSV lead columns in Leads before importing, with duplicate, do-not-call and skipped counts.
 - **A demo on GitHub Pages**: [ahmedbebars.github.io/callback-desk](https://ahmedbebars.github.io/callback-desk/),
   the latest release with its example leads. Each release publishes it again (`.github/workflows/pages.yml`).
 
